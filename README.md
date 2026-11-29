@@ -1,0 +1,99 @@
+# EcoWard 🌿 — more care, less waste
+
+My entry for the **10Alytics Hackathon** (Track 1: Health, theme: SDG 12 — Responsible Consumption and Production).
+
+**Live app:** _link coming after deploy_
+
+---
+
+## Why I built this
+
+The Health track asked us to act like analysts advising a regional health authority: how do you serve more patients, keep supplies available, and cut avoidable waste?
+
+Going through the dataset, two things stood out to me:
+
+1. **The pressure didn't end with the pandemic.** Elective waits jumped from 9.4 to 17.7 weeks between 2019 and 2021. Emergency departments hit their worst point in *2022 Q3* (64.6% seen within 4 hours), during "recovery", not the acute phase. Staff burnout peaked in 2022.
+2. **There's a lot of hidden slack in how long people stay in hospital.** Average length of stay ranges from about 4 days to almost 18 days between countries, and it barely moved during the pandemic. Every avoidable bed-day is a bed someone on a waiting list can't use. It also produces waste.
+
+So instead of building a dashboard that only looks backwards, I wanted a tool that **predicts where pressure is building, explains why, and turns that into a concrete waste-reduction plan**. That's EcoWard.
+
+## What it does
+
+**1. Predict.** A LightGBM model forecasts next quarter's elective waiting time and ICU occupancy for all 212 regions.
+
+**2. Explain.** For each region it shows which signals pushed the forecast up or down (TreeSHAP). Staff burnout turned out to be the #2 driver of waiting-time forecasts, which says a lot about the link between workforce strain and the backlog.
+
+**3. Plan.** A scenario planner links the things the data *does* measure (beds, length of stay) to WHO healthcare-waste benchmarks. It runs two levers:
+- **Prevent:** close part of the length-of-stay gap to peers → bed-days freed → backlog patients treated without new beds (or waste avoided if capacity isn't reused).
+- **Segregate & recycle:** get hazardous waste down to the WHO ~15% benchmark and recycle what's left. Recycling is applied only to the waste remaining *after* prevention, so nothing is counted twice.
+
+**4. Act.** One click generates a board action brief. If an xAI key is configured it's written by Grok, using only EcoWard's numbers. Otherwise it falls back to a data-driven template.
+
+There's also a **Board insights** page that answers every question in the challenge brief with a chart and a measured number.
+
+## Is the AI actually any good?
+
+I tested it on 2023–2024, quarters the model never saw during training, against two simple rules ("next quarter = this quarter" and "4-quarter average"):
+
+| Forecast | Best simple rule | EcoWard model | Improvement |
+|---|---|---|---|
+| Elective wait (weeks, MAE) | 1.15 | **1.07** | 7.1% |
+| ICU occupancy (pts, MAE) | 3.00 | **2.98** | 0.9% |
+
+The waiting-time model is a clear win. ICU barely beats the baseline. Quarter-to-quarter ICU numbers swing about ±3 points in this data, so there isn't much more signal to find, and I'd rather say that than oversell it.
+
+Things I was careful about:
+- No look-ahead. Features only use information available at forecast time, and the annual staff survey (fieldwork in Q4) only enters the model from the following quarter.
+- The model never sees the pandemic phase labels, because you wouldn't know those in advance.
+- Every number in the app is tagged **Observed**, **AI forecast** or **Assumed**.
+
+## A few headline findings
+
+- ICU occupancy rose **+10.1 points** from pre-pandemic to the acute phase (from +0.5 in Australia to +19.9 in Egypt).
+- Sweden, Norway, Denmark, Finland and Germany were back to their 2019 waiting times by 2024. **The UK is still 7.7 weeks above its 2019 level.**
+- The UK spends about **14% less per person** than the EU average, every single year, and runs a **12.9% vacancy rate vs 7.8%** in the EU.
+- Recorded cancer incidence *fell* 11% in low-income countries while rising in high-income ones. That's almost certainly about detection and registries, not less cancer.
+
+Full numbers are in [`reports/findings.md`](reports/findings.md).
+
+## Honest limitations
+
+- The dataset is **synthetic** (simulated by the organisers). Everything here is a finding *within that scenario*, not a claim about real countries.
+- The data has no inventory, expiry, procurement, energy or waste fields. The waste side uses WHO benchmarks, and some factors (recyclable share, CO₂e per kg) are still marked as placeholders in [`data/external/waste_factors.csv`](data/external/waste_factors.csv).
+- General bed occupancy isn't in the data (only ICU), so it's a slider in the planner.
+- The forecast drivers show what the model relied on, not proven causes.
+
+## Project structure
+
+```
+data/raw/            organiser files (CSV + brief + data dictionary)
+data/external/       WHO waste factors + assumptions
+src/pipeline/        cleaning + joins (with integrity checks)
+src/analysis/        answers to every question in the brief
+src/model/           forecasting + back-testing + SHAP explanations
+src/scenario/        waste / capacity scenario engine
+src/export/          exports JSON for the web app
+web/                 the Next.js app (deployed on Vercel)
+app/                 early Streamlit prototype (kept as a backup)
+reports/             generated findings + model evaluation
+```
+
+## Running it yourself
+
+```bash
+# analysis + model (Python 3.12)
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python src/pipeline/build.py
+.venv/bin/python src/analysis/brief_findings.py
+.venv/bin/python src/model/forecast.py
+.venv/bin/python src/export/export_web.py
+
+# web app
+cd web && npm install && npm run dev     # http://localhost:3000
+```
+
+To turn on Grok-written briefs, set `XAI_API_KEY` (and optionally `XAI_MODEL`) as environment variables. Locally that goes in `web/.env.local`; on Vercel, in the project settings.
+
+---
+
+Built by Demilade Kolawole-Jacobs · data: 10Alytics Hackathon (synthetic) · waste benchmarks: WHO health-care waste fact sheet
