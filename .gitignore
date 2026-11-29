@@ -9,4 +9,4 @@ node_modules/
 data/processed/
 models/
 *.pptx
-*.pdf
+/*.pdf
