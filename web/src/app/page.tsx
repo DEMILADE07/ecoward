@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Activity, Clock4, Users, BedDouble, Brain, Search, Recycle, FileCheck2, ShieldCheck } from "lucide-react";
+import { ArrowRight, Activity, Clock4, Users, BedDouble, Brain, Search, Recycle, FileCheck2, ShieldCheck, Database } from "lucide-react";
 import LoopVisual from "@/components/LoopVisual";
 import { Counter, Reveal, Footnote } from "@/components/ui";
 import { regions, insights, model } from "@/lib/data";
@@ -13,8 +13,9 @@ const ev = model.eval.targets;
 const gapRegions = regions.filter((r) => r.los_gap > 0);
 const agg = gapRegions.reduce((s, r) => {
   const o = runScenario(r.beds, r.los, r.income, r.peer_los, DEFAULTS);
-  return { bedDays: s.bedDays + o.released, patients: s.patients + o.extraPatients, haz: s.haz + o.movedOutHaz / 1000, rec: s.rec + o.recycled / 1000 };
-}, { bedDays: 0, patients: 0, haz: 0, rec: 0 });
+  return { bedDays: s.bedDays + o.released, patients: s.patients + o.extraPatients, haz: s.haz + o.movedOutHaz / 1000, rec: s.rec + o.recycled / 1000,
+    co2: s.co2 + o.co2Saved / 1000, usd: s.usd + o.costSaved };
+}, { bedDays: 0, patients: 0, haz: 0, rec: 0, co2: 0, usd: 0 });
 
 export default function Home() {
   return (
@@ -66,21 +67,42 @@ export default function Home() {
               <h2 className="font-display text-2xl font-semibold tracking-tight">What if every over-staying region closed half a day of its gap?</h2>
               <p className="mt-2 text-sm text-muted">{gapRegions.length} regions keep patients longer than their income-group peers. EcoWard's planner applies a 0.5-day reduction (capped at the peer median) plus WHO-guided waste segregation.</p>
             </div>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {[
                 { v: agg.bedDays / 1e6, d: 2, s: "M", l: "bed-days released" },
                 { v: agg.patients / 1e6, d: 2, s: "M", l: "extra patients treated, no new beds" },
                 { v: agg.haz / 1e3, d: 1, s: "k t", l: "waste moved out of incineration" },
-                { v: agg.rec / 1e3, d: 1, s: "k t", l: "material recycled, not dumped" },
+                { v: agg.rec / 1e3, d: 1, s: "k t", l: "material recycled instead of burned" },
+                { v: agg.co2 / 1e3, d: 0, s: "k t", l: "CO₂e avoided (Rizan 2021 factors)", c: "text-sky" },
+                { v: agg.usd / 1e6, d: 1, s: "M", p: "$", l: "disposal cost saved (NHS prices)", c: "text-sky" },
               ].map((k) => (
                 <div key={k.l} className="rounded-2xl bg-white/[.03] p-4">
-                  <div className="font-display text-3xl font-semibold text-mint"><Counter to={k.v} decimals={k.d} suffix={k.s} /></div>
+                  <div className={`font-display text-3xl font-semibold ${k.c ?? "text-mint"}`}><Counter to={k.v} decimals={k.d} prefix={k.p ?? ""} suffix={k.s} /></div>
                   <div className="mt-1 text-xs leading-snug text-muted">{k.l}</div>
                 </div>
               ))}
             </div>
           </div>
           <Footnote extra="Scenario outputs are conditional on stated assumptions, not predicted intervention effects." />
+        </Reveal>
+      </section>
+
+      {/* DATA FOUNDATION */}
+      <section className="relative mx-auto max-w-7xl px-4 pt-16 sm:px-6">
+        <Reveal>
+          <Link href="/data" className="card group grid gap-5 p-6 transition hover:border-mint/40 sm:p-7 lg:grid-cols-[1.2fr_1fr_1fr_1fr] lg:items-center">
+            <div>
+              <div className="flex items-center gap-2 text-sm font-semibold text-mint"><Database size={16} />Built on their data + the real world</div>
+              <p className="mt-2 text-[13px] leading-relaxed text-muted">All 5 organiser tables drive the forecasts. Six external sources add what the dataset can&apos;t: waste, carbon and cost. <span className="text-ink group-hover:text-mint">See every source →</span></p>
+            </div>
+            {[
+              [<Counter key="a" to={7696} />, "organiser rows: 212 regions × 28 quarters + staff surveys"],
+              [<Counter key="b" to={1520} />, "World Bank observations pulled for the same 32 countries"],
+              [<>r = <Counter key="c" to={0.99} decimals={2} /></>, "match between the scenario and World Bank beds and spending"],
+            ].map(([n, t], i) => (
+              <div key={i} className="border-line lg:border-l lg:pl-6"><div className="font-display text-3xl font-semibold">{n}</div><div className="mt-1 text-xs leading-snug text-muted">{t}</div></div>
+            ))}
+          </Link>
         </Reveal>
       </section>
 
@@ -140,7 +162,7 @@ export default function Home() {
               {[
                 ["12.2", "Efficient use of resources", "Fewer avoidable bed-days per patient treated"],
                 ["12.4", "Safe management of hazardous waste", "Only truly hazardous waste goes to incineration"],
-                ["12.5", "Reduce, reuse, recycle", "Recyclable material captured instead of landfilled"],
+                ["12.5", "Reduce, reuse, recycle", "Recyclable material captured instead of burned"],
                 ["12.7", "Sustainable procurement", "Treat the backlog with existing beds, not new builds"],
               ].map(([n, t, d]) => (
                 <div key={n} className="flex gap-4 rounded-xl bg-white/[.03] p-3">
@@ -169,7 +191,7 @@ export default function Home() {
           <div><h3 className="font-display text-2xl font-semibold">See it on a real region.</h3><p className="text-sm text-muted">Pick any of 212 regions, read its forecast, and build a waste plan in under a minute.</p></div>
           <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-xl bg-mint px-5 py-3 font-semibold text-bg">Launch EcoWard <ArrowRight size={18} /></Link>
         </div>
-        <Footnote extra="Waste factors: WHO health-care waste fact sheet; placeholder factors flagged in-app." />
+        <Footnote extra="External data: World Bank WDI, WHO health-care waste fact sheet, Rizan et al. 2021, NHS disposal prices, US EPA. See Data & sources." />
       </section>
     </main>
   );

@@ -22,7 +22,7 @@ export function runScenario(beds: number, los: number, income: string, peerLos: 
   const hz = f("hazardous_kg_per_bed_day", income);
   const ideal = f("hazardous_share_ideal");
   const recShare = f("recyclable_share_of_general");
-  const cInc = f("co2e_kg_per_kg_incinerated"), cLf = f("co2e_kg_per_kg_landfill"), cRec = f("co2e_kg_per_kg_recycled");
+  const cInc = f("co2e_kg_per_kg_incinerated"), cGen = f("co2e_kg_per_kg_general"), cRec = f("co2e_kg_per_kg_recycled");
 
   const bedDays = beds * a.occupancy * DAYS;
   const admissions = bedDays / los;
@@ -41,15 +41,21 @@ export function runScenario(beds: number, los: number, income: string, peerLos: 
   const recycled = generalAfter * recShare * a.capture;
   const movedOutHaz = Math.max(wasteAfterA * a.currentHaz - hazAfter, 0);
 
-  const co2 = (h: number, g: number, r: number) => h * cInc + g * cLf + r * cRec;
+  // CO2e (Rizan et al. 2021) and disposal cost (NHS prices, shown in USD)
+  const co2 = (h: number, g: number, r: number) => h * cInc + g * cGen + r * cRec;
   const co2Before = co2(hazBefore, waste0 - hazBefore, 0);
   const co2After = co2(hazAfter, generalAfter - recycled, recycled);
+  const usd = f("usd_per_gbp") / 1000;
+  const pInc = f("cost_gbp_per_t_incinerated") * usd, pGen = f("cost_gbp_per_t_general") * usd, pRec = f("cost_gbp_per_t_recycled") * usd;
+  const cost = (h: number, g: number, r: number) => h * pInc + g * pGen + r * pRec;
+  const costSaved = cost(hazBefore, waste0 - hazBefore, 0) - cost(hazAfter, generalAfter - recycled, recycled);
 
   return {
     bedDays, admissions, waste0, kgPerBedDay, newLos, released, avoided, extraPatients,
     perPatientBefore: waste0 / admissions,
     perPatientAfter: a.reuse ? waste0 / (admissions + extraPatients) : wasteAfterA / admissions,
-    movedOutHaz, recycled, co2Saved: co2Before - co2After,
+    movedOutHaz, recycled, co2Saved: co2Before - co2After, costSaved,
+    carsEquivalent: (co2Before - co2After) / 1000 / f("co2e_t_per_car_year") * 4, // quarterly saving, annualised
     streams: {
       before: { hazardous: hazBefore / 1000, general: (waste0 - hazBefore) / 1000, recycled: 0 },
       after: { hazardous: hazAfter / 1000, general: (generalAfter - recycled) / 1000, recycled: recycled / 1000 },

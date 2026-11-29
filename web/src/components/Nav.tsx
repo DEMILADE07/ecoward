@@ -7,6 +7,7 @@ const links = [
   { href: "/", label: "Overview" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/insights", label: "Board insights" },
+  { href: "/data", label: "Data & sources" },
 ];
 
 export default function Nav() {

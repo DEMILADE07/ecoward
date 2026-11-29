@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, LabelList } from "recharts";
-import { Sparkles, Download, Copy, Check, Info } from "lucide-react";
+import { Sparkles, Download, Copy, Check, Info, Leaf, Coins } from "lucide-react";
 import { ChartTip, Footnote, Kpi, Tag } from "./ui";
 import { runScenario, DEFAULTS, type Assumptions } from "@/lib/engine";
 import { drivers, factors, fmt, FOOTER, type Region } from "@/lib/data";
@@ -48,6 +48,7 @@ ${r.los_gap > 0
 • Segregate: bring hazardous share from ${pct(a.currentHaz)} to ${pct(a.targetHaz)} (WHO benchmark) → ${fmt(o.movedOutHaz / 1000, 1)} t moved out of incineration.
 • Recycle: capture ${pct(a.capture)} of recyclable general waste → ${fmt(o.recycled / 1000, 1)} t recycled.
 • Waste per patient: ${o.perPatientBefore.toFixed(1)} → ${o.perPatientAfter.toFixed(1)} kg.
+• Impact: ≈${fmt(o.co2Saved / 1000)} t CO₂e and ≈$${fmt(o.costSaved)} disposal cost saved per quarter (Rizan 2021 factors, NHS prices).
 
 4. GUARDRAILS & WHAT TO VALIDATE LOCALLY
 • Track 30-day readmissions monthly; halt LOS actions if they rise.
@@ -82,7 +83,7 @@ ${FOOTER}`;
         hazardous_share_now: a.currentHaz, hazardous_share_target: a.targetHaz, recycling_capture: a.capture },
       scenario_results_per_quarter: { bed_days_released: Math.round(o.released), extra_patients_if_reused: Math.round(o.extraPatients),
         waste_avoided_tonnes_if_not_reused: +(o.avoided / 1000).toFixed(1), tonnes_moved_out_of_incineration: +(o.movedOutHaz / 1000).toFixed(1),
-        tonnes_recycled: +(o.recycled / 1000).toFixed(1), waste_kg_per_patient_before: +o.perPatientBefore.toFixed(1), waste_kg_per_patient_after: +o.perPatientAfter.toFixed(1) },
+        tonnes_recycled: +(o.recycled / 1000).toFixed(1), co2e_tonnes_avoided: Math.round(o.co2Saved / 1000), disposal_cost_saved_usd: Math.round(o.costSaved), waste_kg_per_patient_before: +o.perPatientBefore.toFixed(1), waste_kg_per_patient_after: +o.perPatientAfter.toFixed(1) },
       los_lever_indicated: r.los_gap > 0,
     };
     let t = brief, src: "grok" | "template" = "template";
@@ -134,14 +135,26 @@ ${FOOTER}`;
               ? <Kpi label="Extra patients treated" value={fmt(o.extraPatients)} sub="from the elective backlog" tone="mint" />
               : <Kpi label="Waste avoided" value={`${fmt(o.avoided / 1000, 1)} t`} sub="capacity not reused" tone="mint" />}
             <Kpi label="Out of incineration" value={`${fmt(o.movedOutHaz / 1000, 1)} t`} sub="better segregation" tone="mint" />
-            <Kpi label="Recycled, not dumped" value={`${fmt(o.recycled / 1000, 1)} t`} sub={`CO₂e −${fmt(o.co2Saved / 1000, 0)} t*`} tone="mint" />
+            <Kpi label="Recycled instead of burned" value={`${fmt(o.recycled / 1000, 1)} t`} sub="eligible general waste" tone="mint" />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="card flex items-center gap-4 p-4">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-mint/15 text-mint"><Leaf size={20} /></div>
+              <div><div className="text-[12px] text-muted">CO₂e avoided per quarter <span className="pill tag-obs ml-1">Sourced factors</span></div>
+                <div className="font-display text-2xl font-semibold">{fmt(o.co2Saved / 1000, 0)} t <span className="text-sm font-normal text-muted">≈ {fmt(o.carsEquivalent)} cars off the road for a year</span></div></div>
+            </div>
+            <div className="card flex items-center gap-4 p-4">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sky/15 text-sky"><Coins size={20} /></div>
+              <div><div className="text-[12px] text-muted">Disposal cost saved per quarter <span className="pill tag-obs ml-1">NHS prices</span></div>
+                <div className="font-display text-2xl font-semibold">${fmt(o.costSaved)} <span className="text-sm font-normal text-muted">≈ ${fmt(o.costSaved * 4)} a year</span></div></div>
+            </div>
           </div>
           <div className="card p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-display text-lg font-semibold">Where the waste goes (tonnes / quarter)</h3>
               <div className="flex gap-3 text-[11px] text-muted">
                 <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-coral" />Hazardous → incineration</span>
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#5d7268]" />General → landfill</span>
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#5d7268]" />General → energy from waste</span>
                 <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-mint" />Recycled</span>
               </div>
             </div>
@@ -161,7 +174,7 @@ ${FOOTER}`;
               </ResponsiveContainer>
             </div>
             <p className="text-[12px] text-muted">Waste per patient: <b className="text-ink">{o.perPatientBefore.toFixed(1)} kg → {o.perPatientAfter.toFixed(1)} kg</b>. Recycling applies only to waste left after prevention — nothing is counted twice.</p>
-            <Footnote extra="*CO₂e uses placeholder factors pending sourcing." />
+            <Footnote extra="CO₂e: Rizan et al. 2021 (J Cleaner Production) per-stream factors. Cost: NHS disposal prices, shown in USD. Both are UK benchmarks applied internationally." />
           </div>
         </div>
       </div>
@@ -195,7 +208,7 @@ ${FOOTER}`;
             <thead className="text-muted"><tr><th className="py-1 pr-3">Factor</th><th className="pr-3">Group</th><th className="pr-3">Value</th><th className="pr-3">Status</th><th>Source</th></tr></thead>
             <tbody>{factors.map((f, i) => (
               <tr key={i} className="border-t border-line"><td className="py-1.5 pr-3">{f.factor}</td><td className="pr-3 text-muted">{f.income_group}</td><td className="pr-3">{f.value} {f.unit}</td>
-                <td className="pr-3"><span className={`pill ${String(f.status).startsWith("PLACE") ? "tag-ass" : "tag-obs"}`}>{f.status}</span></td><td className="text-muted">{f.source}</td></tr>
+                <td className="pr-3"><span className={`pill ${String(f.status).startsWith("sourced") ? "tag-obs" : "tag-ass"}`}>{f.status}</span></td><td className="text-muted">{f.source}</td></tr>
             ))}</tbody>
           </table>
         </div>
