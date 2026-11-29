@@ -18,7 +18,10 @@ Lever B - Segregate & recycle (applied to the waste remaining after Lever A, no 
   the hazardous stream = (current_share - target_share) * remaining_waste.
   Recycled = recyclable_share_of_general * general_waste * capture_rate.
 
-Every output carries a tag: OBSERVED (dataset), ASSUMED (user/placeholder), DERIVED.
+Emissions and cost: hazardous -> high-temperature incineration, general -> energy from waste,
+recycled -> recycling (Rizan et al. 2021 CO2e factors; NHS disposal prices).
+
+Every output carries a tag: OBSERVED (dataset), ASSUMED (user), SOURCED (external), DERIVED.
 """
 from dataclasses import dataclass, asdict
 from pathlib import Path
@@ -49,7 +52,7 @@ class Assumptions:
     recyclable_share_of_general: float | None = None   # None -> factor table
     hazardous_kg_per_bed_day: float | None = None      # None -> factor table by income group
     co2_incinerated: float | None = None
-    co2_landfill: float | None = None
+    co2_general: float | None = None
     co2_recycled: float | None = None
     reuse_capacity: bool = False           # True: freed beds treat backlog patients (total waste ~unchanged)
 
@@ -60,7 +63,7 @@ def run(beds_est: float, los: float, income_group: str, peer_los: float, a: Assu
     hz = a.hazardous_kg_per_bed_day or factor(f, "hazardous_kg_per_bed_day", income_group)
     rec_share = a.recyclable_share_of_general or factor(f, "recyclable_share_of_general")
     c_inc = a.co2_incinerated or factor(f, "co2e_kg_per_kg_incinerated")
-    c_lf = a.co2_landfill or factor(f, "co2e_kg_per_kg_landfill")
+    c_gen = a.co2_general or factor(f, "co2e_kg_per_kg_general")
     c_rec = a.co2_recycled or factor(f, "co2e_kg_per_kg_recycled")
     ideal = factor(f, "hazardous_share_ideal")
 
@@ -85,11 +88,20 @@ def run(beds_est: float, los: float, income_group: str, peer_los: float, a: Assu
     general_after = waste_after_a - haz_after
     recycled = general_after * rec_share * a.recycle_capture_rate
 
-    def co2(haz, gen_landfill, rec):
-        return haz * c_inc + gen_landfill * c_lf + rec * c_rec
+    def co2(haz, gen, rec):
+        return haz * c_inc + gen * c_gen + rec * c_rec
+
+    usd = factor(f, "usd_per_gbp") / 1000  # per kg
+    p_inc, p_gen, p_rec = (factor(f, k) * usd for k in
+                           ("cost_gbp_per_t_incinerated", "cost_gbp_per_t_general", "cost_gbp_per_t_recycled"))
+
+    def cost(haz, gen, rec):
+        return haz * p_inc + gen * p_gen + rec * p_rec
 
     co2_before = co2(waste0 * a.current_hazardous_share, waste0 * (1 - a.current_hazardous_share), 0)
     co2_after = co2(haz_after, general_after - recycled, recycled)
+    cost_before = cost(waste0 * a.current_hazardous_share, waste0 * (1 - a.current_hazardous_share), 0)
+    cost_after = cost(haz_after, general_after - recycled, recycled)
 
     return {
         "inputs": asdict(a) | {"beds_est": beds_est, "los": los, "peer_los": peer_los,
@@ -106,7 +118,8 @@ def run(beds_est: float, los: float, income_group: str, peer_los: float, a: Assu
                       "after": {"hazardous": haz_after / 1000, "general": (general_after - recycled) / 1000,
                                 "recycled": recycled / 1000}},
         "emissions": {"co2e_before_kg": co2_before, "co2e_after_kg": co2_after,
-                      "co2e_saved_kg": co2_before - co2_after, "uses_placeholder_factors": True},
+                      "co2e_saved_kg": co2_before - co2_after},
+        "cost_usd": {"before": cost_before, "after": cost_after, "saved": cost_before - cost_after},
     }
 
 

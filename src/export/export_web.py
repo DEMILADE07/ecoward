@@ -120,3 +120,5 @@ bw = bt[bt.target == "elective_wait_weeks"]
 dump("model.json", dict(eval=ev, backtest={int(s): [[int(a), r(b, 2), r(c, 2)] for a, b, c in g[["target_date_id", "actual", "forecast"]].values]
                                           for s, g in bw.groupby("system_id")}))
 dump("factors.json", factors.fillna("").to_dict(orient="records"))
+import json as _json
+dump("reality.json", _json.loads((ROOT / "reports" / "reality_check.json").read_text()))
