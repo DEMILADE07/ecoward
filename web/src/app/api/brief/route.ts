@@ -4,6 +4,7 @@
 import { NextResponse } from "next/server";
 
 const MODEL = process.env.XAI_MODEL || "grok-4.7";
+export const maxDuration = 60;
 
 const SYSTEM = `You are EcoWard's briefing assistant. You write short, plain-English action briefs for a regional health authority board.
 Rules:
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
   try { facts = await req.json(); } catch { return NextResponse.json({ error: "bad-json" }, { status: 400 }); }
 
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 20000);
+  const timer = setTimeout(() => ctrl.abort(), 50000);
   try {
     const r = await fetch("https://api.x.ai/v1/chat/completions", {
       method: "POST",
@@ -37,13 +38,18 @@ export async function POST(req: Request) {
       }),
       signal: ctrl.signal,
     });
-    if (!r.ok) return NextResponse.json({ error: `upstream-${r.status}` }, { status: 502 });
+    if (!r.ok) {
+      const detail = (await r.text()).slice(0, 300);
+      console.error("xai error", r.status, detail);
+      return NextResponse.json({ error: `upstream-${r.status}`, detail }, { status: 502 });
+    }
     const j = await r.json();
     const text: string | undefined = j?.choices?.[0]?.message?.content;
     if (!text) return NextResponse.json({ error: "empty" }, { status: 502 });
     return NextResponse.json({ text, model: MODEL });
-  } catch {
-    return NextResponse.json({ error: "failed" }, { status: 502 });
+  } catch (e) {
+    console.error("xai call failed", e);
+    return NextResponse.json({ error: "failed", detail: String((e as Error)?.name || e) }, { status: 502 });
   } finally {
     clearTimeout(timer);
   }
