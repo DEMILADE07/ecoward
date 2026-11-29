@@ -1,0 +1,80 @@
+{
+ "test_period": "target quarters 2023 Q1 - 2024 Q4, 212 regions",
+ "features": 36,
+ "targets": {
+  "elective_wait_weeks": {
+   "unit": "weeks",
+   "n_train": 4028,
+   "n_test": 1696,
+   "rounds": 50,
+   "mae": {
+    "persistence": 1.148,
+    "rolling_4q_mean": 1.186,
+    "lightgbm": 1.066
+   },
+   "chosen": "lightgbm",
+   "lightgbm_vs_best_baseline_pct": 7.1,
+   "interval_80": [
+    -1.77,
+    1.59
+   ],
+   "mae_by_target_quarter": {
+    "21": 1.17,
+    "22": 1.18,
+    "23": 1.04,
+    "24": 1.01,
+    "25": 1.04,
+    "26": 1.05,
+    "27": 1.04,
+    "28": 0.99
+   },
+   "top_features": {
+    "elective wait weeks: change last quarter": 0.168,
+    "burnout index (latest staff survey)": 0.145,
+    "elective wait weeks: 4-quarter average": 0.07,
+    "excess mortality per 100k: change last quarter": 0.063,
+    "elective wait weeks": 0.058,
+    "icu occupancy pct: change last quarter": 0.052,
+    "respiratory illness pct: change the quarter before": 0.052,
+    "excess mortality per 100k: change the quarter before": 0.048
+   }
+  },
+  "icu_occupancy_pct": {
+   "unit": "percentage points",
+   "n_train": 4028,
+   "n_test": 1696,
+   "rounds": 216,
+   "mae": {
+    "persistence": 3.477,
+    "rolling_4q_mean": 3.003,
+    "lightgbm": 2.975
+   },
+   "chosen": "lightgbm",
+   "lightgbm_vs_best_baseline_pct": 0.9,
+   "interval_80": [
+    -5.17,
+    4.46
+   ],
+   "mae_by_target_quarter": {
+    "21": 2.96,
+    "22": 3.16,
+    "23": 2.72,
+    "24": 2.98,
+    "25": 3.11,
+    "26": 2.98,
+    "27": 3.04,
+    "28": 2.86
+   },
+   "top_features": {
+    "icu occupancy pct: change last quarter": 0.203,
+    "icu occupancy pct": 0.077,
+    "icu occupancy pct: change the quarter before": 0.073,
+    "excess mortality per 100k: 4-quarter average": 0.064,
+    "excess mortality per 100k: change last quarter": 0.057,
+    "excess mortality per 100k: change the quarter before": 0.054,
+    "excess mortality per 100k": 0.04,
+    "respiratory illness pct: change the quarter before": 0.038
+   }
+  }
+ }
+}
