@@ -5,8 +5,8 @@ import { feature } from "topojson-client";
 import world from "world-atlas/countries-110m.json";
 import { countries, ISO_NUM, type Country } from "@/lib/data";
 
-// Sequential single-hue ramp (coral), low -> high pressure, on a dark surface.
-const RAMP = ["#22303a", "#3b2e3f", "#5a3347", "#7f3a50", "#a8435c", "#d4536b", "#ff8597"];
+// Sequential single-hue ramp (coral), low -> high pressure, stepped for a dark surface.
+const RAMP = ["#3a2a28", "#5c3530", "#82413a", "#a94c42", "#d0574b", "#f26b5b", "#ff9a8c"];
 const W = 960, H = 470;
 
 export default function WorldMap({ selected, onSelect }: { selected?: string; onSelect: (iso3: string) => void }) {
@@ -33,8 +33,8 @@ export default function WorldMap({ selected, onSelect }: { selected?: string; on
           const sel = c && c.iso3 === selected;
           return (
             <path key={p.id} d={p.d}
-              fill={c ? scale(c.pressure) : "rgb(255 255 255 / .06)"}
-              stroke={sel ? "#34d399" : "#041a1e"} strokeWidth={sel ? 2 : 0.6}
+              fill={c ? scale(c.pressure) : "rgb(255 255 255 / .045)"}
+              stroke={sel ? "#3ddc97" : "#06100c"} strokeWidth={sel ? 2 : 0.6}
               className={c ? "cursor-pointer transition-opacity hover:opacity-80" : ""}
               onMouseMove={(e) => {
                 if (!c) return setHover(null);
@@ -62,7 +62,7 @@ export default function WorldMap({ selected, onSelect }: { selected?: string; on
         <span>Lower pressure</span>
         <div className="flex">{RAMP.map((c) => <span key={c} className="h-2 w-6 first:rounded-l last:rounded-r" style={{ background: c }} />)}</div>
         <span>Higher pressure</span>
-        <span className="ml-3 inline-block h-2 w-4 rounded bg-surface-2" /> <span>not in dataset</span>
+        <span className="ml-3 inline-block h-2 w-4 rounded bg-white/5" /> <span>not in dataset</span>
       </div>
     </div>
   );

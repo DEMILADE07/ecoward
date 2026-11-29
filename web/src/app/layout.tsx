@@ -15,7 +15,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${grotesk.variable}`}>
       <body className="min-h-screen font-sans">
-        <div className="aurora" aria-hidden><i /><i /><i /></div>
         <Nav />
         {children}
       </body>

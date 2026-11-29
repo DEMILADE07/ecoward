@@ -59,7 +59,7 @@ export default function RegionView({ r }: { r: Region }) {
       <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
         <div className="card p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex gap-1 rounded-xl bg-surface-2 p-1">
+            <div className="flex gap-1 rounded-xl bg-white/5 p-1">
               {METRICS.map((x) => (
                 <button key={x.k} onClick={() => setM(x)} className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${m.k === x.k ? "bg-surface-2 text-ink shadow" : "text-muted hover:text-ink"}`}>{x.label}</button>
               ))}
@@ -74,17 +74,17 @@ export default function RegionView({ r }: { r: Region }) {
             <ResponsiveContainer>
               <ComposedChart data={data} margin={{ top: 10, right: 28, left: 0, bottom: 0 }}>
                 <CartesianGrid vertical={false} />
-                <ReferenceArea x1="2020 Q2" x2="2021 Q3" fill="#fb7185" fillOpacity={0.06} label={{ value: "Acute", position: "insideTopLeft", fill: "#9bb7b0", fontSize: 10 }} />
-                <ReferenceArea x1="2021 Q4" x2="2022 Q4" fill="#fbbf24" fillOpacity={0.05} label={{ value: "Recovery", position: "insideTopLeft", fill: "#9bb7b0", fontSize: 10 }} />
-                <XAxis dataKey="q" interval={3} stroke="#2b4a4f" tickLine={false} />
-                <YAxis stroke="#2b4a4f" tickLine={false} width={40} domain={["auto", "auto"]} />
+                <ReferenceArea x1="2020 Q2" x2="2021 Q3" fill="#f26b5b" fillOpacity={0.06} label={{ value: "Acute", position: "insideTopLeft", fill: "#93a89d", fontSize: 10 }} />
+                <ReferenceArea x1="2021 Q4" x2="2022 Q4" fill="#f2b33d" fillOpacity={0.05} label={{ value: "Recovery", position: "insideTopLeft", fill: "#93a89d", fontSize: 10 }} />
+                <XAxis dataKey="q" interval={3} stroke="#33443c" tickLine={false} />
+                <YAxis stroke="#33443c" tickLine={false} width={40} domain={["auto", "auto"]} />
                 <Tooltip content={<ChartTip unit={m.unit} />} />
-                <Line isAnimationActive={false} dataKey="country" name={`${r.country} avg`} stroke="#9bb7b0" strokeDasharray="4 4" strokeWidth={1.5} dot={false} />
-                <Area isAnimationActive={false} dataKey="region" name="This region" stroke="#eaf6f2" strokeWidth={2} fill="#eaf6f2" fillOpacity={0.04} dot={false} />
-                {m.fc && <Line isAnimationActive={false} dataKey="fcLine" name="AI forecast" stroke="#34d399" strokeWidth={2} strokeDasharray="5 4" dot={false} />}
+                <Line isAnimationActive={false} dataKey="country" name={`${r.country} avg`} stroke="#93a89d" strokeDasharray="4 4" strokeWidth={1.5} dot={false} />
+                <Area isAnimationActive={false} dataKey="region" name="This region" stroke="#e9f3ee" strokeWidth={2} fill="#e9f3ee" fillOpacity={0.04} dot={false} />
+                {m.fc && <Line isAnimationActive={false} dataKey="fcLine" name="AI forecast" stroke="#3ddc97" strokeWidth={2} strokeDasharray="5 4" dot={false} />}
                 {m.fc && (
-                  <Scatter isAnimationActive={false} dataKey="fc" name="2025 Q1 forecast" fill="#34d399">
-                    <ErrorBar dataKey="err" width={8} strokeWidth={2} stroke="#34d399" direction="y" />
+                  <Scatter isAnimationActive={false} dataKey="fc" name="2025 Q1 forecast" fill="#3ddc97">
+                    <ErrorBar dataKey="err" width={8} strokeWidth={2} stroke="#3ddc97" direction="y" />
                   </Scatter>
                 )}
               </ComposedChart>
@@ -96,7 +96,7 @@ export default function RegionView({ r }: { r: Region }) {
         <div className="card p-5">
           <div className="flex items-center justify-between">
             <h3 className="font-display text-lg font-semibold">Why the AI expects this</h3>
-            <div className="flex gap-1 rounded-lg bg-surface-2 p-0.5 text-[11px]">
+            <div className="flex gap-1 rounded-lg bg-white/5 p-0.5 text-[11px]">
               {(["wait", "icu"] as const).map((t) => (
                 <button key={t} onClick={() => setTgt(t)} className={`rounded-md px-2 py-1 ${tgt === t ? "bg-surface-2 text-ink" : "text-muted"}`}>{t === "wait" ? "Wait" : "ICU"}</button>
               ))}
@@ -106,11 +106,11 @@ export default function RegionView({ r }: { r: Region }) {
           <div className="h-[260px]">
             <ResponsiveContainer>
               <BarChart data={drv} layout="vertical" margin={{ left: 8, right: 16 }}>
-                <XAxis type="number" stroke="#2b4a4f" tickLine={false} />
-                <YAxis type="category" dataKey="name" width={170} tick={{ fontSize: 10.5, fill: "#9bb7b0" }} tickLine={false} axisLine={false} />
-                <Tooltip cursor={{ fill: "rgb(255 255 255 / .05)" }} content={<ChartTip />} />
+                <XAxis type="number" stroke="#33443c" tickLine={false} />
+                <YAxis type="category" dataKey="name" width={170} tick={{ fontSize: 10.5, fill: "#93a89d" }} tickLine={false} axisLine={false} />
+                <Tooltip cursor={{ fill: "rgb(255 255 255 / .04)" }} content={<ChartTip />} />
                 <Bar isAnimationActive={false} dataKey="v" name="Push" radius={4} barSize={14}>
-                  {drv.map((d) => <Cell key={d.name} fill={d.v > 0 ? "#fb7185" : "#34d399"} />)}
+                  {drv.map((d) => <Cell key={d.name} fill={d.v > 0 ? "#f26b5b" : "#3ddc97"} />)}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>

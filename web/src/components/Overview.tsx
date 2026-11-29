@@ -35,7 +35,7 @@ export default function Overview({ sel, setSel, country, setCountry }:
           <div className="space-y-1.5">
             {list.map((r, i) => (
               <button key={r.id} onClick={() => setSel(r.id)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${r.id === sel.id ? "bg-mint/12 ring-1 ring-mint/40" : "hover:bg-surface-2"}`}>
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${r.id === sel.id ? "bg-mint/12 ring-1 ring-mint/40" : "hover:bg-white/5"}`}>
                 <span className="w-4 text-xs text-faint">{i + 1}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{r.name}</span>
@@ -54,7 +54,7 @@ export default function Overview({ sel, setSel, country, setCountry }:
             <p className="text-xs text-muted">Each dot is a region. Top-right: high forecast pressure <i>and</i> longer stays than peers — the best targets for prevention.</p></div>
           <div className="flex items-center gap-3 text-[11px] text-muted">
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-coral" />Act now</span>
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#4f7075]" />Other regions</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#5d7268]" />Other regions</span>
             <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full border-2 border-mint" />Selected</span>
           </div>
         </div>
@@ -62,11 +62,11 @@ export default function Overview({ sel, setSel, country, setCountry }:
           <ResponsiveContainer>
             <ScatterChart margin={{ top: 16, right: 16, bottom: 24, left: 4 }}>
               <CartesianGrid />
-              <XAxis type="number" dataKey="pressure" domain={[0, 100]} name="Pressure" label={{ value: "Capacity pressure score (AI forecasts + strain)", position: "insideBottom", offset: -14, fill: "#9bb7b0", fontSize: 11 }} stroke="#2b4a4f" />
-              <YAxis type="number" dataKey="los_gap" name="LOS gap" unit=" d" stroke="#2b4a4f" width={44} />
+              <XAxis type="number" dataKey="pressure" domain={[0, 100]} name="Pressure" label={{ value: "Capacity pressure score (AI forecasts + strain)", position: "insideBottom", offset: -14, fill: "#93a89d", fontSize: 11 }} stroke="#33443c" />
+              <YAxis type="number" dataKey="los_gap" name="LOS gap" unit=" d" stroke="#33443c" width={44} />
               <ZAxis range={[36, 36]} />
-              <ReferenceLine y={0} stroke="#4f7075" strokeDasharray="3 3" />
-              <ReferenceLine x={60} stroke="#4f7075" strokeDasharray="3 3" />
+              <ReferenceLine y={0} stroke="#5d7268" strokeDasharray="3 3" />
+              <ReferenceLine x={60} stroke="#5d7268" strokeDasharray="3 3" />
               <Tooltip cursor={false} content={({ active, payload }) => {
                 if (!active || !payload?.length) return null;
                 const r = payload[0].payload as Region;
@@ -78,8 +78,8 @@ export default function Overview({ sel, setSel, country, setCountry }:
               }} />
               <Scatter data={pts} isAnimationActive={false} onClick={(d: any) => setSel(d.id)} className="cursor-pointer"> {/* eslint-disable-line @typescript-eslint/no-explicit-any */}
                 {pts.map((p) => (
-                  <Cell key={p.id} fill={p.id === sel.id ? "#34d399" : p.act ? "#fb7185" : "#4f7075"}
-                    stroke={p.id === sel.id ? "#eaf6f2" : "#041a1e"} strokeWidth={p.id === sel.id ? 3 : 1.5}
+                  <Cell key={p.id} fill={p.id === sel.id ? "#3ddc97" : p.act ? "#f26b5b" : "#5d7268"}
+                    stroke={p.id === sel.id ? "#e9f3ee" : "#06100c"} strokeWidth={p.id === sel.id ? 3 : 1.5}
                     r={p.id === sel.id ? 9 : 5} fillOpacity={p.id === sel.id ? 1 : 0.85} />
                 ))}
               </Scatter>

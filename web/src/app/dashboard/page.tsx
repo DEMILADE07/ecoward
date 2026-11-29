@@ -46,8 +46,8 @@ export default function Dashboard() {
         <div className="flex gap-1 overflow-x-auto rounded-2xl border border-line bg-surface p-1">
           {TABS.map((t) => (
             <button key={t.k} onClick={() => setTab(t.k)}
-              className={`relative flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium transition ${tab === t.k ? "text-[#032a24]" : "text-muted hover:text-ink"}`}>
-              {tab === t.k && <motion.span layoutId="tab" className="absolute inset-0 rounded-xl btn-primary" transition={{ type: "spring", bounce: 0.2, duration: 0.5 }} />}
+              className={`relative flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium transition ${tab === t.k ? "text-bg" : "text-muted hover:text-ink"}`}>
+              {tab === t.k && <motion.span layoutId="tab" className="absolute inset-0 rounded-xl bg-mint" transition={{ type: "spring", bounce: 0.2, duration: 0.5 }} />}
               <t.icon size={15} className="relative" /><span className="relative">{t.label}</span>
             </button>
           ))}
@@ -64,7 +64,7 @@ export default function Dashboard() {
             {matches.length > 0 && (
               <div className="absolute right-0 z-20 mt-1 w-72 overflow-hidden rounded-xl border border-line bg-surface-2 shadow-2xl">
                 {matches.map((r) => (
-                  <button key={r.id} onClick={() => { pick(r.id); setQ(""); }} className="flex w-full justify-between px-3 py-2 text-left text-sm hover:bg-surface-2">
+                  <button key={r.id} onClick={() => { pick(r.id); setQ(""); }} className="flex w-full justify-between px-3 py-2 text-left text-sm hover:bg-white/5">
                     <span>{r.name}</span><span className="text-coral">{r.pressure}</span>
                   </button>
                 ))}
@@ -83,7 +83,7 @@ export default function Dashboard() {
 
       {tab !== "planner" && tab !== "overview" && (
         <div className="mt-6 flex justify-end">
-          <button onClick={() => setTab(tab === "region" ? "planner" : "overview")} className="rounded-xl btn-primary px-4 py-2 text-sm font-semibold ">
+          <button onClick={() => setTab(tab === "region" ? "planner" : "overview")} className="rounded-xl bg-mint px-4 py-2 text-sm font-semibold text-bg">
             {tab === "region" ? "Plan waste reduction for this region →" : "← Back to overview"}
           </button>
         </div>
