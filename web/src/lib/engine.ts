@@ -1,0 +1,59 @@
+// EcoWard scenario engine (TypeScript port of src/scenario/engine.py — keep the two in sync).
+import { factors } from "./data";
+
+const DAYS = 91;
+const f = (name: string, income = "All") => {
+  const rows = factors.filter((x) => x.factor === name && (x.income_group === income || x.income_group === "All"));
+  return Number((rows.find((x) => x.income_group === income) ?? rows[0]).value);
+};
+
+export type Assumptions = {
+  occupancy: number;        // general bed occupancy (ASSUMED; not in dataset)
+  losReduction: number;     // days
+  dayDriven: number;        // share of waste that scales with bed-days
+  currentHaz: number;       // share of waste currently sent as hazardous
+  targetHaz: number;        // WHO ideal ~15%
+  capture: number;          // recycling capture rate
+  reuse: boolean;           // released beds treat backlog patients
+};
+export const DEFAULTS: Assumptions = { occupancy: 0.75, losReduction: 0.5, dayDriven: 0.6, currentHaz: 0.3, targetHaz: 0.15, capture: 0.5, reuse: true };
+
+export function runScenario(beds: number, los: number, income: string, peerLos: number, a: Assumptions) {
+  const hz = f("hazardous_kg_per_bed_day", income);
+  const ideal = f("hazardous_share_ideal");
+  const recShare = f("recyclable_share_of_general");
+  const cInc = f("co2e_kg_per_kg_incinerated"), cLf = f("co2e_kg_per_kg_landfill"), cRec = f("co2e_kg_per_kg_recycled");
+
+  const bedDays = beds * a.occupancy * DAYS;
+  const admissions = bedDays / los;
+  const kgPerBedDay = hz / ideal;
+  const waste0 = bedDays * kgPerBedDay;
+
+  const newLos = Math.max(los - a.losReduction, Math.min(los, peerLos));
+  const released = admissions * (los - newLos);
+  const avoided = released * kgPerBedDay * a.dayDriven;
+  const extraPatients = newLos > 0 ? released / newLos : 0;
+  const wasteAfterA = a.reuse ? waste0 : waste0 - avoided;
+
+  const hazBefore = waste0 * a.currentHaz;
+  const hazAfter = wasteAfterA * a.targetHaz;
+  const generalAfter = wasteAfterA - hazAfter;
+  const recycled = generalAfter * recShare * a.capture;
+  const movedOutHaz = Math.max(wasteAfterA * a.currentHaz - hazAfter, 0);
+
+  const co2 = (h: number, g: number, r: number) => h * cInc + g * cLf + r * cRec;
+  const co2Before = co2(hazBefore, waste0 - hazBefore, 0);
+  const co2After = co2(hazAfter, generalAfter - recycled, recycled);
+
+  return {
+    bedDays, admissions, waste0, kgPerBedDay, newLos, released, avoided, extraPatients,
+    perPatientBefore: waste0 / admissions,
+    perPatientAfter: a.reuse ? waste0 / (admissions + extraPatients) : wasteAfterA / admissions,
+    movedOutHaz, recycled, co2Saved: co2Before - co2After,
+    streams: {
+      before: { hazardous: hazBefore / 1000, general: (waste0 - hazBefore) / 1000, recycled: 0 },
+      after: { hazardous: hazAfter / 1000, general: (generalAfter - recycled) / 1000, recycled: recycled / 1000 },
+    },
+    usedFactors: { hz, ideal, recShare },
+  };
+}
