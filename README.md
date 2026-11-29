@@ -1,8 +1,9 @@
 # EcoWard 🌿 — more care, less waste
 
-My entry for the **10Alytics Hackathon** (Track 1: Health, theme: SDG 12 — Responsible Consumption and Production).
+Our entry for the **10Alytics Global Hackathon 2026** (Track 1: Health, theme: SDG 12 — Responsible Consumption and Production) from **Team GroundTruth**.
 
-**Live app:** _link coming after deploy_
+**Live app:** https://ecoward-tau.vercel.app
+**Pitch deck:** [docs/EcoWard_TeamGroundTruth_Pitch.pdf](docs/EcoWard_TeamGroundTruth_Pitch.pdf) · **Full report:** [docs/EcoWard_TeamGroundTruth_Report.pdf](docs/EcoWard_TeamGroundTruth_Report.pdf)
 
 ---
 
@@ -73,10 +74,17 @@ src/analysis/        answers to every question in the brief
 src/model/           forecasting + back-testing + SHAP explanations
 src/scenario/        waste / capacity scenario engine
 src/export/          exports JSON for the web app
+docs/                pitch deck + full project report (PDF)
 web/                 the Next.js app (deployed on Vercel)
 app/                 early Streamlit prototype (kept as a backup)
 reports/             generated findings + model evaluation
 ```
+
+## How it's deployed
+
+- The web app lives in [`web/`](web) (Next.js 16, React 19, Tailwind, Recharts) and is deployed on **Vercel**, with the project's Root Directory set to `web`. Every push to `main` redeploys automatically.
+- All data the app needs is pre-computed by the Python pipeline and exported as JSON into `web/src/data/`, so the site is fast and needs no database.
+- The only server-side piece is `web/src/app/api/brief/route.ts`. It calls xAI's Grok (`grok-4.7` by default) to write the board brief. The key is a Vercel environment variable (`XAI_API_KEY`), never in the repo. Without it, the app falls back to a template.
 
 ## Running it yourself
 
