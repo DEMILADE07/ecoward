@@ -3,7 +3,7 @@
 // If the key is missing or the call fails, the client falls back to the built-in template.
 import { NextResponse } from "next/server";
 
-const MODEL = process.env.XAI_MODEL || "grok-4.20-0309-non-reasoning";
+const MODEL = process.env.XAI_MODEL || "grok-4.7";
 
 const SYSTEM = `You are EcoWard's briefing assistant. You write short, plain-English action briefs for a regional health authority board.
 Rules:

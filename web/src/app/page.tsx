@@ -38,10 +38,10 @@ export default function Home() {
           </Reveal>
           <Reveal delay={0.1}>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/dashboard" className="group inline-flex items-center gap-2 rounded-xl bg-mint px-5 py-3 font-semibold text-bg transition hover:bg-[#5ef0b0]">
+              <Link href="/dashboard" className="group inline-flex items-center gap-2 rounded-xl bg-mint px-5 py-3 font-semibold text-white transition hover:bg-[#15803d]">
                 Open the dashboard <ArrowRight size={18} className="transition group-hover:translate-x-0.5" />
               </Link>
-              <Link href="/insights" className="inline-flex items-center gap-2 rounded-xl border border-line px-5 py-3 font-medium text-ink hover:bg-white/5">
+              <Link href="/insights" className="inline-flex items-center gap-2 rounded-xl border border-line px-5 py-3 font-medium text-ink hover:bg-surface-2">
                 Read the board insights
               </Link>
             </div>
@@ -69,11 +69,11 @@ export default function Home() {
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {[
                 { v: agg.bedDays / 1e6, d: 2, s: "M", l: "bed-days released" },
-                { v: agg.patients / 1e3, d: 0, s: "k", l: "extra patients treated, no new beds" },
+                { v: agg.patients / 1e6, d: 2, s: "M", l: "extra patients treated, no new beds" },
                 { v: agg.haz / 1e3, d: 1, s: "k t", l: "waste moved out of incineration" },
                 { v: agg.rec / 1e3, d: 1, s: "k t", l: "material recycled, not dumped" },
               ].map((k) => (
-                <div key={k.l} className="rounded-2xl bg-white/[.03] p-4">
+                <div key={k.l} className="rounded-2xl bg-surface-2 p-4">
                   <div className="font-display text-3xl font-semibold text-mint"><Counter to={k.v} decimals={k.d} suffix={k.s} /></div>
                   <div className="mt-1 text-xs leading-snug text-muted">{k.l}</div>
                 </div>
@@ -121,7 +121,7 @@ export default function Home() {
           ].map((s, i) => (
             <Reveal key={s.t} delay={i * 0.07}>
               <div className="card relative h-full p-6">
-                <div className="absolute right-5 top-5 font-display text-5xl font-semibold text-white/[.05]">0{i + 1}</div>
+                <div className="absolute right-5 top-5 font-display text-5xl font-semibold text-mint/10">0{i + 1}</div>
                 <div className="grid h-10 w-10 place-items-center rounded-xl bg-mint/12 text-mint"><s.icon size={20} /></div>
                 <div className="mt-5 font-display text-xl font-semibold">{s.t}</div>
                 <p className="mt-2 text-[13px] leading-relaxed text-muted">{s.d}</p>
@@ -143,7 +143,7 @@ export default function Home() {
                 ["12.5", "Reduce, reuse, recycle", "Recyclable material captured instead of landfilled"],
                 ["12.7", "Sustainable procurement", "Treat the backlog with existing beds, not new builds"],
               ].map(([n, t, d]) => (
-                <div key={n} className="flex gap-4 rounded-xl bg-white/[.03] p-3">
+                <div key={n} className="flex gap-4 rounded-xl bg-surface-2 p-3">
                   <div className="font-display text-lg font-semibold text-mint">{n}</div>
                   <div><div className="text-sm font-medium">{t}</div><div className="text-xs text-muted">{d}</div></div>
                 </div>
@@ -167,7 +167,7 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
         <div className="card flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center">
           <div><h3 className="font-display text-2xl font-semibold">See it on a real region.</h3><p className="text-sm text-muted">Pick any of 212 regions, read its forecast, and build a waste plan in under a minute.</p></div>
-          <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-xl bg-mint px-5 py-3 font-semibold text-bg">Launch EcoWard <ArrowRight size={18} /></Link>
+          <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-xl bg-mint px-5 py-3 font-semibold text-white">Launch EcoWard <ArrowRight size={18} /></Link>
         </div>
         <Footnote extra="Waste factors: WHO health-care waste fact sheet; placeholder factors flagged in-app." />
       </section>

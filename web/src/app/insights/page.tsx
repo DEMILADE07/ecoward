@@ -4,14 +4,14 @@ import { ChartTip, Footnote, Reveal } from "@/components/ui";
 import { insights } from "@/lib/data";
 
 const F = insights.findings;
-const SKY = "#338ced", ORANGE = "#e76624", AQUA = "#00a888", INK = "#e9f3ee", MUTED = "#93a89d";
+const SKY = "#2f6fd6", ORANGE = "#e76624", AQUA = "#00a888", INK = "#0f2a1d", MUTED = "#4d6657";
 
 function Section({ n, kicker, title, children, takeaway }: { n: string; kicker: string; title: string; children: React.ReactNode; takeaway: React.ReactNode }) {
   return (
     <Reveal>
       <section className="grid gap-6 border-t border-line py-14 lg:grid-cols-[320px_1fr]">
         <div>
-          <div className="font-display text-5xl font-semibold text-white/10">{n}</div>
+          <div className="font-display text-5xl font-semibold text-mint/20">{n}</div>
           <div className="mt-2 text-xs font-semibold uppercase tracking-[.2em] text-mint">{kicker}</div>
           <h2 className="mt-2 font-display text-2xl font-semibold leading-tight tracking-tight">{title}</h2>
           <div className="mt-4 text-sm leading-relaxed text-muted">{takeaway}</div>
@@ -58,9 +58,9 @@ export default function Insights() {
         <Chart title="ED within 4 hours and ICU occupancy, all regions, by quarter (%)" note="Shaded: acute pandemic (red), recovery (amber).">
           <LineChart data={qd} margin={{ right: 12, top: 8 }}>
             <CartesianGrid vertical={false} />
-            <ReferenceArea x1="2020 Q2" x2="2021 Q3" fill="#f26b5b" fillOpacity={0.07} />
-            <ReferenceArea x1="2021 Q4" x2="2022 Q4" fill="#f2b33d" fillOpacity={0.06} />
-            <XAxis dataKey="q" interval={3} stroke="#33443c" tickLine={false} /><YAxis stroke="#33443c" tickLine={false} width={34} domain={[60, 90]} />
+            <ReferenceArea x1="2020 Q2" x2="2021 Q3" fill="#d9483b" fillOpacity={0.07} />
+            <ReferenceArea x1="2021 Q4" x2="2022 Q4" fill="#d99a0f" fillOpacity={0.06} />
+            <XAxis dataKey="q" interval={3} stroke="#c8d6cd" tickLine={false} /><YAxis stroke="#c8d6cd" tickLine={false} width={34} domain={[60, 90]} />
             <Tooltip content={<ChartTip unit="%" />} />{legend}
             <Line isAnimationActive={false} dataKey="icu" name="ICU occupancy" stroke={SKY} strokeWidth={2} dot={false} />
             <Line isAnimationActive={false} dataKey="ed" name="ED within 4 hrs" stroke={ORANGE} strokeWidth={2} dot={false} />
@@ -69,10 +69,10 @@ export default function Insights() {
         <Chart title="Change in ICU occupancy, pre-pandemic → acute phase, by country (pts)" h={300}>
           <BarChart data={icu} margin={{ bottom: 40 }}>
             <CartesianGrid vertical={false} />
-            <XAxis dataKey="country" angle={-55} textAnchor="end" interval={0} tick={{ fontSize: 9.5, fill: MUTED }} stroke="#33443c" height={60} />
-            <YAxis stroke="#33443c" tickLine={false} width={30} />
-            <Tooltip cursor={{ fill: "rgb(255 255 255 / .04)" }} content={<ChartTip unit=" pts" />} />
-            <Bar isAnimationActive={false} dataKey="change" name="ICU change" radius={[4, 4, 0, 0]}>{icu.map((d: any) => <Cell key={d.country} fill={d.country === "United Kingdom" ? "#3ddc97" : SKY} />)}</Bar> {/* eslint-disable-line @typescript-eslint/no-explicit-any */}
+            <XAxis dataKey="country" angle={-55} textAnchor="end" interval={0} tick={{ fontSize: 9.5, fill: MUTED }} stroke="#c8d6cd" height={60} />
+            <YAxis stroke="#c8d6cd" tickLine={false} width={30} />
+            <Tooltip cursor={{ fill: "rgb(22 163 74 / .06)" }} content={<ChartTip unit=" pts" />} />
+            <Bar isAnimationActive={false} dataKey="change" name="ICU change" radius={[4, 4, 0, 0]}>{icu.map((d: any) => <Cell key={d.country} fill={d.country === "United Kingdom" ? "#16a34a" : SKY} />)}</Bar> {/* eslint-disable-line @typescript-eslint/no-explicit-any */}
           </BarChart>
         </Chart>
       </Section>
@@ -81,7 +81,7 @@ export default function Insights() {
         takeaway={<>Waits rose from <b className="text-ink">{F.wait_2019} to {F.wait_2021} weeks</b> (2019 → 2021), a median +{F.wait_pct_change_median}%. The shock was uneven: only <b className="text-ink">{F.wait_similar_count}/32</b> countries moved within ±1 week of the median change (+1.2 NZ to +21.6 France). Sweden, Norway, Denmark, Finland and Germany were back at 2019 levels by 2024; the <b className="text-ink">UK is still +7.7 weeks</b> above its 2019 level and above the EU since 2022.</>}>
         <Chart title="Elective wait, UK vs EU average, by year (weeks)">
           <LineChart data={insights.uk_eu_wait} margin={{ right: 12, top: 8 }}>
-            <CartesianGrid vertical={false} /><XAxis dataKey="year" stroke="#33443c" tickLine={false} /><YAxis stroke="#33443c" tickLine={false} width={30} />
+            <CartesianGrid vertical={false} /><XAxis dataKey="year" stroke="#c8d6cd" tickLine={false} /><YAxis stroke="#c8d6cd" tickLine={false} width={30} />
             <Tooltip content={<ChartTip unit=" wks" />} />{legend}
             <ReferenceLine y={insights.uk_eu_wait[1].uk} stroke={MUTED} strokeDasharray="3 3" label={{ value: "UK 2019 level", fill: MUTED, fontSize: 10, position: "insideBottomRight" }} />
             <Line isAnimationActive={false} dataKey="uk" name="United Kingdom" stroke={SKY} strokeWidth={2.5} dot={{ r: 3 }} />
@@ -90,7 +90,7 @@ export default function Insights() {
         </Chart>
         <Chart title="Elective wait after 2021: Nordics & Germany, by quarter (weeks)" note="Five series; identity carried by legend and tooltip.">
           <LineChart data={insights.nordic} margin={{ right: 12, top: 8 }}>
-            <CartesianGrid vertical={false} /><XAxis dataKey="q" interval={3} stroke="#33443c" tickLine={false} /><YAxis stroke="#33443c" tickLine={false} width={30} />
+            <CartesianGrid vertical={false} /><XAxis dataKey="q" interval={3} stroke="#c8d6cd" tickLine={false} /><YAxis stroke="#c8d6cd" tickLine={false} width={30} />
             <Tooltip content={<ChartTip unit=" wks" />} />{legend}
             {[["Germany", SKY], ["Sweden", ORANGE], ["Denmark", AQUA], ["Norway", "#d28e05"], ["Finland", "#e24d8b"]].map(([c, col]) => <Line isAnimationActive={false} key={c} dataKey={c} stroke={col} strokeWidth={2} dot={false} />)}
           </LineChart>
@@ -101,10 +101,10 @@ export default function Insights() {
         takeaway={<>Whole-period average: <b className="text-ink">UK ${F.spend_uk_avg.toLocaleString()} vs EU ${F.spend_eu_avg.toLocaleString()}</b> per person (−13.7%). The gap is stable (−13.4% to −14.0%) every year; both rise ~3–4% a year. Spending alone doesn't explain the UK's slower recovery — workforce does more of the work (next).</>}>
         <Chart title="Health spend per person, UK vs EU average (USD)">
           <BarChart data={insights.uk_eu_spend} margin={{ top: 8 }}>
-            <CartesianGrid vertical={false} /><XAxis dataKey="year" stroke="#33443c" tickLine={false} /><YAxis stroke="#33443c" tickLine={false} width={44} />
-            <Tooltip cursor={{ fill: "rgb(255 255 255 / .04)" }} content={<ChartTip />} />{legend}
-            <Bar isAnimationActive={false} dataKey="uk" name="United Kingdom" fill={SKY} radius={[4, 4, 0, 0]} stroke="#06100c" strokeWidth={2} />
-            <Bar isAnimationActive={false} dataKey="eu" name="EU members" fill={ORANGE} radius={[4, 4, 0, 0]} stroke="#06100c" strokeWidth={2} />
+            <CartesianGrid vertical={false} /><XAxis dataKey="year" stroke="#c8d6cd" tickLine={false} /><YAxis stroke="#c8d6cd" tickLine={false} width={44} />
+            <Tooltip cursor={{ fill: "rgb(22 163 74 / .06)" }} content={<ChartTip />} />{legend}
+            <Bar isAnimationActive={false} dataKey="uk" name="United Kingdom" fill={SKY} radius={[4, 4, 0, 0]} stroke="#ffffff" strokeWidth={2} />
+            <Bar isAnimationActive={false} dataKey="eu" name="EU members" fill={ORANGE} radius={[4, 4, 0, 0]} stroke="#ffffff" strokeWidth={2} />
           </BarChart>
         </Chart>
       </Section>
@@ -114,14 +114,14 @@ export default function Insights() {
         <div className="grid gap-5 lg:grid-cols-2">
           <Chart title="Burnout vs vacancy, every region-year" h={240}>
             <ScatterChart margin={{ top: 8, right: 8 }}>
-              <CartesianGrid /><XAxis type="number" dataKey="0" name="Burnout" domain={["auto", "auto"]} stroke="#33443c" tickLine={false} />
-              <YAxis type="number" dataKey="1" name="Vacancy %" stroke="#33443c" tickLine={false} width={30} />
+              <CartesianGrid /><XAxis type="number" dataKey="0" name="Burnout" domain={["auto", "auto"]} stroke="#c8d6cd" tickLine={false} />
+              <YAxis type="number" dataKey="1" name="Vacancy %" stroke="#c8d6cd" tickLine={false} width={30} />
               <Scatter isAnimationActive={false} data={insights.vac_burn} fill={SKY} fillOpacity={0.35} shape={(p: any) => <circle cx={p.cx} cy={p.cy} r={2.2} fill={SKY} fillOpacity={0.4} />} /> {/* eslint-disable-line @typescript-eslint/no-explicit-any */}
             </ScatterChart>
           </Chart>
           <Chart title="Vacancy rate, UK vs EU (%)" h={240}>
             <LineChart data={insights.uk_eu_vac} margin={{ right: 12, top: 8 }}>
-              <CartesianGrid vertical={false} /><XAxis dataKey="year" stroke="#33443c" tickLine={false} /><YAxis stroke="#33443c" tickLine={false} width={30} />
+              <CartesianGrid vertical={false} /><XAxis dataKey="year" stroke="#c8d6cd" tickLine={false} /><YAxis stroke="#c8d6cd" tickLine={false} width={30} />
               <Tooltip content={<ChartTip unit="%" />} />{legend}
               <Line isAnimationActive={false} dataKey="uk" name="United Kingdom" stroke={SKY} strokeWidth={2.5} dot={{ r: 3 }} />
               <Line isAnimationActive={false} dataKey="eu" name="EU members" stroke={ORANGE} strokeWidth={2} dot={{ r: 3 }} />
@@ -134,10 +134,10 @@ export default function Insights() {
         takeaway={<>Recorded cardiovascular prevalence rose in every WHO region (+0.8 to +1.2 pts, 2018–2024); diabetes rose +0.7–0.8 pts in each. Recorded cancer incidence rose <b className="text-ink">+3.6%</b> in high-income countries but <b className="text-ink">fell 11.3%</b> in low-income ones. Because these are <i>recorded</i>, crude rates, the gap (≈689 vs 69 per 100k) largely reflects diagnostic and registry capacity and older populations — not ten times less cancer.</>}>
         <Chart title="Recorded cancer incidence per 100k: high- vs low-income country average">
           <BarChart data={[2018, 2019, 2020, 2021, 2022, 2023, 2024].map((y) => ({ year: y, hi: F.cancer_hi_lo[y]?.["High income"], lo: F.cancer_hi_lo[y]?.["Low income"] }))} margin={{ top: 8 }}>
-            <CartesianGrid vertical={false} /><XAxis dataKey="year" stroke="#33443c" tickLine={false} /><YAxis stroke="#33443c" tickLine={false} width={36} />
-            <Tooltip cursor={{ fill: "rgb(255 255 255 / .04)" }} content={<ChartTip />} />{legend}
-            <Bar isAnimationActive={false} dataKey="hi" name="High income" fill={SKY} radius={[4, 4, 0, 0]} stroke="#06100c" strokeWidth={2} />
-            <Bar isAnimationActive={false} dataKey="lo" name="Low income" fill={ORANGE} radius={[4, 4, 0, 0]} stroke="#06100c" strokeWidth={2} />
+            <CartesianGrid vertical={false} /><XAxis dataKey="year" stroke="#c8d6cd" tickLine={false} /><YAxis stroke="#c8d6cd" tickLine={false} width={36} />
+            <Tooltip cursor={{ fill: "rgb(22 163 74 / .06)" }} content={<ChartTip />} />{legend}
+            <Bar isAnimationActive={false} dataKey="hi" name="High income" fill={SKY} radius={[4, 4, 0, 0]} stroke="#ffffff" strokeWidth={2} />
+            <Bar isAnimationActive={false} dataKey="lo" name="Low income" fill={ORANGE} radius={[4, 4, 0, 0]} stroke="#ffffff" strokeWidth={2} />
           </BarChart>
         </Chart>
       </Section>
@@ -149,10 +149,10 @@ export default function Insights() {
             {[["Bed-days", "beds × occupancy × 91 days", "Beds from data; occupancy set locally"],
               ["Waste", "bed-days × 0.2–0.5 kg hazardous ÷ 15%", "WHO hazardous benchmarks by income"],
               ["Plan", "prevent → segregate → recycle", "No double counting; guardrail on readmissions"]].map(([t, f, d]) => (
-              <div key={t} className="rounded-xl bg-white/[.03] p-4"><div className="font-display text-lg font-semibold text-ink">{t}</div><div className="mt-1 font-mono text-[12px] text-mint">{f}</div><div className="mt-1 text-xs">{d}</div></div>
+              <div key={t} className="rounded-xl bg-surface-2 p-4"><div className="font-display text-lg font-semibold text-ink">{t}</div><div className="mt-1 font-mono text-[12px] text-mint">{f}</div><div className="mt-1 text-xs">{d}</div></div>
             ))}
           </div>
-          <a href="/dashboard?tab=planner" className="mt-5 inline-block rounded-xl bg-mint px-4 py-2 font-semibold text-bg">Open the waste planner →</a>
+          <a href="/dashboard?tab=planner" className="mt-5 inline-block rounded-xl bg-mint px-4 py-2 font-semibold text-white">Open the waste planner →</a>
         </div>
       </Section>
 
