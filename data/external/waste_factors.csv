@@ -1,0 +1,11 @@
+factor,income_group,value,unit,status,source,notes
+hazardous_kg_per_bed_day,High income,0.5,kg per bed per day,sourced (verify wording),"WHO Health-care waste fact sheet (2018): high-income countries generate on average up to 0.5 kg hazardous waste per hospital bed per day",Upper-bound average
+hazardous_kg_per_bed_day,Upper middle income,0.35,kg per bed per day,PLACEHOLDER,"Interpolated between WHO high- and low-income averages","Daniella: replace with a sourced figure"
+hazardous_kg_per_bed_day,Lower middle income,0.25,kg per bed per day,PLACEHOLDER,"Interpolated between WHO high- and low-income averages","Daniella: replace with a sourced figure"
+hazardous_kg_per_bed_day,Low income,0.2,kg per bed per day,sourced (verify wording),"WHO Health-care waste fact sheet (2018): low-income countries generate on average 0.2 kg hazardous waste per hospital bed per day",
+hazardous_share_ideal,All,0.15,share of total waste,sourced (verify wording),"WHO Health-care waste fact sheet (2018): ~85% of health-care waste is general non-hazardous; ~15% hazardous","Used to derive total waste from hazardous and as the segregation target"
+recyclable_share_of_general,All,0.25,share of general waste,PLACEHOLDER,"To source (e.g. hospital waste audits)","Daniella: find audit-based recyclable fraction"
+co2e_kg_per_kg_incinerated,All,1.0,kg CO2e per kg,PLACEHOLDER,"To source (e.g. NHS / Health Care Without Harm factors)","Daniella: source a treatment emissions factor"
+co2e_kg_per_kg_landfill,All,0.5,kg CO2e per kg,PLACEHOLDER,"To source","Daniella: source"
+co2e_kg_per_kg_recycled,All,0.02,kg CO2e per kg,PLACEHOLDER,"To source","Daniella: source"
+general_bed_occupancy,All,0.75,share of beds occupied,PLACEHOLDER,"Assumption; whole-hospital occupancy is NOT in the dataset (only ICU)","User-adjustable in the app"
