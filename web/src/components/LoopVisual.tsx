@@ -17,14 +17,14 @@ export default function LoopVisual() {
       <svg viewBox="-210 -210 420 420" className="absolute inset-0 h-full w-full">
         <defs>
           <linearGradient id="ring" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stopColor="#16a34a" /><stop offset="1" stopColor="#2f6fd6" />
+            <stop offset="0" stopColor="#34d399" /><stop offset="1" stopColor="#38bdf8" />
           </linearGradient>
         </defs>
-        <circle r={R} fill="none" stroke="rgb(15 42 29 / .08)" strokeWidth="1.5" />
+        <circle r={R} fill="none" stroke="rgb(255 255 255 / .08)" strokeWidth="1.5" />
         <motion.circle r={R} fill="none" stroke="url(#ring)" strokeWidth="2.5" strokeLinecap="round"
           strokeDasharray="120 822" animate={{ strokeDashoffset: [0, -942] }}
           transition={{ duration: 6, repeat: Infinity, ease: "linear" }} />
-        <circle r={R - 46} fill="none" stroke="rgb(15 42 29 / .07)" strokeDasharray="2 6" />
+        <circle r={R - 46} fill="none" stroke="rgb(255 255 255 / .06)" strokeDasharray="2 6" />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
@@ -40,10 +40,10 @@ export default function LoopVisual() {
           <motion.div key={s.label} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%`, top: `${y}%` }}
             initial={{ opacity: 0, scale: .7 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .3 + i * .15, type: "spring" }}>
             <div className="flex flex-col items-center gap-1">
-              <div className="grid h-12 w-12 place-items-center rounded-2xl border border-mint/30 text-mint shadow-[0_8px_24px_-8px_rgb(22_163_74/.45)] bg-white">
+              <div className="grid h-12 w-12 place-items-center rounded-2xl border border-mint/30 text-mint shadow-[0_8px_24px_-8px_rgb(52_211_153/.5)] bg-surface-2">
                 <Icon size={20} />
               </div>
-              <div className="whitespace-nowrap rounded-md bg-white/90 px-1.5 text-[12px] font-semibold">{s.label}</div>
+              <div className="whitespace-nowrap rounded-md bg-bg/80 px-1.5 text-[12px] font-semibold">{s.label}</div>
             </div>
           </motion.div>
         );

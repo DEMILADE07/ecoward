@@ -74,17 +74,17 @@ export default function RegionView({ r }: { r: Region }) {
             <ResponsiveContainer>
               <ComposedChart data={data} margin={{ top: 10, right: 28, left: 0, bottom: 0 }}>
                 <CartesianGrid vertical={false} />
-                <ReferenceArea x1="2020 Q2" x2="2021 Q3" fill="#d9483b" fillOpacity={0.06} label={{ value: "Acute", position: "insideTopLeft", fill: "#4d6657", fontSize: 10 }} />
-                <ReferenceArea x1="2021 Q4" x2="2022 Q4" fill="#d99a0f" fillOpacity={0.05} label={{ value: "Recovery", position: "insideTopLeft", fill: "#4d6657", fontSize: 10 }} />
-                <XAxis dataKey="q" interval={3} stroke="#c8d6cd" tickLine={false} />
-                <YAxis stroke="#c8d6cd" tickLine={false} width={40} domain={["auto", "auto"]} />
+                <ReferenceArea x1="2020 Q2" x2="2021 Q3" fill="#fb7185" fillOpacity={0.06} label={{ value: "Acute", position: "insideTopLeft", fill: "#9bb7b0", fontSize: 10 }} />
+                <ReferenceArea x1="2021 Q4" x2="2022 Q4" fill="#fbbf24" fillOpacity={0.05} label={{ value: "Recovery", position: "insideTopLeft", fill: "#9bb7b0", fontSize: 10 }} />
+                <XAxis dataKey="q" interval={3} stroke="#2b4a4f" tickLine={false} />
+                <YAxis stroke="#2b4a4f" tickLine={false} width={40} domain={["auto", "auto"]} />
                 <Tooltip content={<ChartTip unit={m.unit} />} />
-                <Line isAnimationActive={false} dataKey="country" name={`${r.country} avg`} stroke="#4d6657" strokeDasharray="4 4" strokeWidth={1.5} dot={false} />
-                <Area isAnimationActive={false} dataKey="region" name="This region" stroke="#0f2a1d" strokeWidth={2} fill="#0f2a1d" fillOpacity={0.04} dot={false} />
-                {m.fc && <Line isAnimationActive={false} dataKey="fcLine" name="AI forecast" stroke="#16a34a" strokeWidth={2} strokeDasharray="5 4" dot={false} />}
+                <Line isAnimationActive={false} dataKey="country" name={`${r.country} avg`} stroke="#9bb7b0" strokeDasharray="4 4" strokeWidth={1.5} dot={false} />
+                <Area isAnimationActive={false} dataKey="region" name="This region" stroke="#eaf6f2" strokeWidth={2} fill="#eaf6f2" fillOpacity={0.04} dot={false} />
+                {m.fc && <Line isAnimationActive={false} dataKey="fcLine" name="AI forecast" stroke="#34d399" strokeWidth={2} strokeDasharray="5 4" dot={false} />}
                 {m.fc && (
-                  <Scatter isAnimationActive={false} dataKey="fc" name="2025 Q1 forecast" fill="#16a34a">
-                    <ErrorBar dataKey="err" width={8} strokeWidth={2} stroke="#16a34a" direction="y" />
+                  <Scatter isAnimationActive={false} dataKey="fc" name="2025 Q1 forecast" fill="#34d399">
+                    <ErrorBar dataKey="err" width={8} strokeWidth={2} stroke="#34d399" direction="y" />
                   </Scatter>
                 )}
               </ComposedChart>
@@ -106,11 +106,11 @@ export default function RegionView({ r }: { r: Region }) {
           <div className="h-[260px]">
             <ResponsiveContainer>
               <BarChart data={drv} layout="vertical" margin={{ left: 8, right: 16 }}>
-                <XAxis type="number" stroke="#c8d6cd" tickLine={false} />
-                <YAxis type="category" dataKey="name" width={170} tick={{ fontSize: 10.5, fill: "#4d6657" }} tickLine={false} axisLine={false} />
-                <Tooltip cursor={{ fill: "rgb(22 163 74 / .06)" }} content={<ChartTip />} />
+                <XAxis type="number" stroke="#2b4a4f" tickLine={false} />
+                <YAxis type="category" dataKey="name" width={170} tick={{ fontSize: 10.5, fill: "#9bb7b0" }} tickLine={false} axisLine={false} />
+                <Tooltip cursor={{ fill: "rgb(255 255 255 / .05)" }} content={<ChartTip />} />
                 <Bar isAnimationActive={false} dataKey="v" name="Push" radius={4} barSize={14}>
-                  {drv.map((d) => <Cell key={d.name} fill={d.v > 0 ? "#d9483b" : "#16a34a"} />)}
+                  {drv.map((d) => <Cell key={d.name} fill={d.v > 0 ? "#fb7185" : "#34d399"} />)}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>

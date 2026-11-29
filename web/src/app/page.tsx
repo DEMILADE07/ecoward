@@ -19,8 +19,7 @@ const agg = gapRegions.reduce((s, r) => {
 export default function Home() {
   return (
     <main className="relative overflow-hidden">
-      <div className="grid-bg pointer-events-none absolute inset-x-0 top-0 h-[720px]" />
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-mint/10 blur-[120px]" />
+            <div className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-mint/10 blur-[120px]" />
 
       {/* HERO */}
       <section className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-24">
@@ -38,7 +37,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={0.1}>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/dashboard" className="group inline-flex items-center gap-2 rounded-xl bg-mint px-5 py-3 font-semibold text-white transition hover:bg-[#15803d]">
+              <Link href="/dashboard" className="group inline-flex items-center gap-2 rounded-xl btn-primary px-5 py-3 font-semibold  transition hover:bg-[#15803d]">
                 Open the dashboard <ArrowRight size={18} className="transition group-hover:translate-x-0.5" />
               </Link>
               <Link href="/insights" className="inline-flex items-center gap-2 rounded-xl border border-line px-5 py-3 font-medium text-ink hover:bg-surface-2">
@@ -98,7 +97,7 @@ export default function Home() {
             { icon: BedDouble, n: "−5.8%", t: "Beds per 1,000, 2018 → 2024", d: "Fewer beds, rising spend: every avoidable bed-day — and its waste — matters more." },
           ].map((c, i) => (
             <Reveal key={c.t} delay={i * 0.06}>
-              <div className="card h-full p-5">
+              <div className="card lift h-full p-5">
                 <c.icon size={18} className="text-mint" />
                 <div className="mt-4 font-display text-4xl font-semibold tracking-tight">{c.n}</div>
                 <div className="mt-1 text-sm font-medium">{c.t}</div>
@@ -120,7 +119,7 @@ export default function Home() {
             { icon: FileCheck2, t: "Act", d: "Export a board-ready brief separating what the data show, what the AI predicts, and what still needs local validation." },
           ].map((s, i) => (
             <Reveal key={s.t} delay={i * 0.07}>
-              <div className="card relative h-full p-6">
+              <div className="card lift relative h-full p-6">
                 <div className="absolute right-5 top-5 font-display text-5xl font-semibold text-mint/10">0{i + 1}</div>
                 <div className="grid h-10 w-10 place-items-center rounded-xl bg-mint/12 text-mint"><s.icon size={20} /></div>
                 <div className="mt-5 font-display text-xl font-semibold">{s.t}</div>
@@ -167,7 +166,7 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
         <div className="card flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center">
           <div><h3 className="font-display text-2xl font-semibold">See it on a real region.</h3><p className="text-sm text-muted">Pick any of 212 regions, read its forecast, and build a waste plan in under a minute.</p></div>
-          <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-xl bg-mint px-5 py-3 font-semibold text-white">Launch EcoWard <ArrowRight size={18} /></Link>
+          <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-xl btn-primary px-5 py-3 font-semibold ">Launch EcoWard <ArrowRight size={18} /></Link>
         </div>
         <Footnote extra="Waste factors: WHO health-care waste fact sheet; placeholder factors flagged in-app." />
       </section>

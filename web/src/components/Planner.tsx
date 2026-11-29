@@ -105,13 +105,13 @@ ${FOOTER}`;
         <div className="card space-y-5 p-5">
           <div>
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><span className="grid h-6 w-6 place-items-center rounded-md bg-mint/15 text-xs text-mint">A</span>Prevent — avoidable bed-days</div>
-            {r.los_gap <= 0 && <div className="mb-3 flex gap-2 rounded-lg bg-sky/10 p-2.5 text-[12px] text-[#1e4f9a]"><Info size={14} className="mt-0.5 shrink-0" />Stays are already at/below peers — the LOS lever isn't indicated here.</div>}
+            {r.los_gap <= 0 && <div className="mb-3 flex gap-2 rounded-lg bg-sky/10 p-2.5 text-[12px] text-[#7dd3fc]"><Info size={14} className="mt-0.5 shrink-0" />Stays are already at/below peers — the LOS lever isn't indicated here.</div>}
             <div className="space-y-4">
               <Slider label="Cut average stay by" value={a.losReduction} min={0} max={2} step={0.1} onChange={set("losReduction")} fmtV={(v) => `${v.toFixed(1)} d`} hint={`Capped at peer median ${r.peer_los.toFixed(1)} d`} />
               <Slider label="General bed occupancy" value={a.occupancy} min={0.5} max={0.95} step={0.01} onChange={set("occupancy")} fmtV={pct} hint="Not in the dataset (only ICU) — set locally" />
               <div className="flex rounded-xl bg-surface-2 p-1 text-xs">
                 {[true, false].map((v) => (
-                  <button key={String(v)} onClick={() => set("reuse")(v)} className={`flex-1 rounded-lg px-2 py-2 font-medium ${a.reuse === v ? "bg-mint text-white shadow" : "text-muted hover:text-ink"}`}>
+                  <button key={String(v)} onClick={() => set("reuse")(v)} className={`flex-1 rounded-lg px-2 py-2 font-medium ${a.reuse === v ? "btn-primary shadow" : "text-muted hover:text-ink"}`}>
                     {v ? "Treat backlog with freed beds" : "Bank the saving"}
                   </button>
                 ))}
@@ -141,7 +141,7 @@ ${FOOTER}`;
               <h3 className="font-display text-lg font-semibold">Where the waste goes (tonnes / quarter)</h3>
               <div className="flex gap-3 text-[11px] text-muted">
                 <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-coral" />Hazardous → incineration</span>
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#a9bcb0]" />General → landfill</span>
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#4f7075]" />General → landfill</span>
                 <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-mint" />Recycled</span>
               </div>
             </div>
@@ -149,13 +149,13 @@ ${FOOTER}`;
               <ResponsiveContainer>
                 <BarChart data={chart} layout="vertical" margin={{ top: 10, right: 40, left: 10 }} barSize={38}>
                   <CartesianGrid horizontal={false} />
-                  <XAxis type="number" stroke="#c8d6cd" tickLine={false} />
+                  <XAxis type="number" stroke="#2b4a4f" tickLine={false} />
                   <YAxis type="category" dataKey="name" width={120} tickLine={false} axisLine={false} />
-                  <Tooltip cursor={{ fill: "rgb(22 163 74 / .05)" }} content={<ChartTip unit=" t" />} />
-                  <Bar isAnimationActive={false} dataKey="Hazardous" stackId="s" fill="#d9483b" stroke="#ffffff" strokeWidth={2} />
-                  <Bar isAnimationActive={false} dataKey="General" stackId="s" fill="#a9bcb0" stroke="#ffffff" strokeWidth={2} />
-                  <Bar isAnimationActive={false} dataKey="Recycled" stackId="s" fill="#16a34a" stroke="#ffffff" strokeWidth={2} radius={[0, 4, 4, 0]}>
-                    <LabelList dataKey="Recycled" position="right" formatter={(v: any) => (v > 0 ? `${fmt(v, 0)} t recycled` : "")} fill="#4d6657" fontSize={11} /> {/* eslint-disable-line @typescript-eslint/no-explicit-any */}
+                  <Tooltip cursor={{ fill: "rgb(255 255 255 / .05)" }} content={<ChartTip unit=" t" />} />
+                  <Bar isAnimationActive={false} dataKey="Hazardous" stackId="s" fill="#fb7185" stroke="#041a1e" strokeWidth={2} />
+                  <Bar isAnimationActive={false} dataKey="General" stackId="s" fill="#4f7075" stroke="#041a1e" strokeWidth={2} />
+                  <Bar isAnimationActive={false} dataKey="Recycled" stackId="s" fill="#34d399" stroke="#041a1e" strokeWidth={2} radius={[0, 4, 4, 0]}>
+                    <LabelList dataKey="Recycled" position="right" formatter={(v: any) => (v > 0 ? `${fmt(v, 0)} t recycled` : "")} fill="#9bb7b0" fontSize={11} /> {/* eslint-disable-line @typescript-eslint/no-explicit-any */}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -173,7 +173,7 @@ ${FOOTER}`;
             {source === "template" && <span className="pill tag-obs">Data-driven template</span>}
             {stale && gen && <span className="pill tag-ass">Assumptions changed — regenerate</span>}</div>
           <div className="flex gap-2">
-            <button onClick={generate} disabled={loading} className="inline-flex items-center gap-2 rounded-xl bg-mint px-4 py-2 text-sm font-semibold text-white hover:bg-[#15803d] disabled:opacity-60"><Sparkles size={15} className={loading ? "animate-spin" : ""} />{loading ? "Writing…" : gen ? "Regenerate" : "Generate brief"}</button>
+            <button onClick={generate} disabled={loading} className="inline-flex items-center gap-2 rounded-xl btn-primary px-4 py-2 text-sm font-semibold  disabled:opacity-60"><Sparkles size={15} className={loading ? "animate-spin" : ""} />{loading ? "Writing…" : gen ? "Regenerate" : "Generate brief"}</button>
             {text && <>
               <button onClick={() => { navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="inline-flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-sm">{copied ? <Check size={15} /> : <Copy size={15} />}Copy</button>
               <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(text)}`} download={`EcoWard_${r.code}_brief.txt`} className="inline-flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-sm"><Download size={15} />Download</a>

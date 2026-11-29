@@ -5,8 +5,8 @@ import { feature } from "topojson-client";
 import world from "world-atlas/countries-110m.json";
 import { countries, ISO_NUM, type Country } from "@/lib/data";
 
-// Sequential single-hue ramp (coral), low -> high pressure, on a light surface.
-const RAMP = ["#fde9e4", "#f9cbbf", "#f2a593", "#e87c66", "#d9583f", "#bf3f2a", "#97301f"];
+// Sequential single-hue ramp (coral), low -> high pressure, on a dark surface.
+const RAMP = ["#22303a", "#3b2e3f", "#5a3347", "#7f3a50", "#a8435c", "#d4536b", "#ff8597"];
 const W = 960, H = 470;
 
 export default function WorldMap({ selected, onSelect }: { selected?: string; onSelect: (iso3: string) => void }) {
@@ -33,8 +33,8 @@ export default function WorldMap({ selected, onSelect }: { selected?: string; on
           const sel = c && c.iso3 === selected;
           return (
             <path key={p.id} d={p.d}
-              fill={c ? scale(c.pressure) : "#e8efea"}
-              stroke={sel ? "#16a34a" : "#ffffff"} strokeWidth={sel ? 2 : 0.6}
+              fill={c ? scale(c.pressure) : "rgb(255 255 255 / .06)"}
+              stroke={sel ? "#34d399" : "#041a1e"} strokeWidth={sel ? 2 : 0.6}
               className={c ? "cursor-pointer transition-opacity hover:opacity-80" : ""}
               onMouseMove={(e) => {
                 if (!c) return setHover(null);
@@ -46,7 +46,7 @@ export default function WorldMap({ selected, onSelect }: { selected?: string; on
         })}
       </svg>
       {hover && (
-        <div className="pointer-events-none absolute z-10 w-56 -translate-x-1/2 -translate-y-[110%] rounded-xl border border-line bg-white/95 p-3 text-xs shadow-2xl backdrop-blur"
+        <div className="pointer-events-none absolute z-10 w-56 -translate-x-1/2 -translate-y-[110%] rounded-xl border border-line bg-surface-2/95 p-3 text-xs shadow-2xl backdrop-blur"
           style={{ left: hover.x, top: hover.y }}>
           <div className="font-semibold text-ink">{hover.c.country}</div>
           <div className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 text-muted">

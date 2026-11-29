@@ -56,7 +56,7 @@ export function ChartTip({ active, payload, label, unit = "", labelFmt }:
   { active?: boolean; payload?: any[]; label?: any; unit?: string; labelFmt?: (l: any) => string }) { // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-line bg-white/95 px-3 py-2 text-xs shadow-2xl backdrop-blur">
+    <div className="rounded-xl border border-line bg-surface-2/95 px-3 py-2 text-xs shadow-2xl backdrop-blur">
       <div className="mb-1 font-medium text-ink">{labelFmt ? labelFmt(label) : label}</div>
       {payload.filter((p) => p.value != null && !String(p.dataKey).startsWith("_")).map((p) => (
         <div key={p.dataKey} className="flex items-center gap-2 text-muted">

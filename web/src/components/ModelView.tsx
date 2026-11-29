@@ -22,8 +22,8 @@ export default function ModelView({ r }: { r: Region }) {
               <XAxis type="number" hide domain={[0, "dataMax"]} />
               <YAxis type="category" dataKey="name" width={130} tickLine={false} axisLine={false} />
               <Bar isAnimationActive={false} dataKey="v" radius={[0, 4, 4, 0]}>
-                {d.map((x) => <Cell key={x.name} fill={x.ai ? "#16a34a" : "#cfdcd3"} />)}
-                <LabelList dataKey="v" position="right" formatter={(v: any) => Number(v).toFixed(2)} fill="#0f2a1d" fontSize={12} /> {/* eslint-disable-line @typescript-eslint/no-explicit-any */}
+                {d.map((x) => <Cell key={x.name} fill={x.ai ? "#34d399" : "#1f3d42"} />)}
+                <LabelList dataKey="v" position="right" formatter={(v: any) => Number(v).toFixed(2)} fill="#eaf6f2" fontSize={12} /> {/* eslint-disable-line @typescript-eslint/no-explicit-any */}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -47,11 +47,11 @@ export default function ModelView({ r }: { r: Region }) {
             <ResponsiveContainer>
               <LineChart data={bt} margin={{ top: 10, right: 12, left: 0 }}>
                 <CartesianGrid vertical={false} />
-                <XAxis dataKey="q" stroke="#c8d6cd" tickLine={false} />
-                <YAxis stroke="#c8d6cd" tickLine={false} width={36} domain={["auto", "auto"]} />
+                <XAxis dataKey="q" stroke="#2b4a4f" tickLine={false} />
+                <YAxis stroke="#2b4a4f" tickLine={false} width={36} domain={["auto", "auto"]} />
                 <Tooltip content={<ChartTip unit=" wks" />} />
-                <Line isAnimationActive={false} dataKey="actual" name="Actual" stroke="#0f2a1d" strokeWidth={2} dot={{ r: 3 }} />
-                <Line isAnimationActive={false} dataKey="forecast" name="AI forecast" stroke="#16a34a" strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3 }} />
+                <Line isAnimationActive={false} dataKey="actual" name="Actual" stroke="#eaf6f2" strokeWidth={2} dot={{ r: 3 }} />
+                <Line isAnimationActive={false} dataKey="forecast" name="AI forecast" stroke="#34d399" strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>

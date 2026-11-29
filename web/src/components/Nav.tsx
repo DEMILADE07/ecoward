@@ -12,7 +12,7 @@ const links = [
 export default function Nav() {
   const path = usePathname();
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-line bg-bg/70 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-display text-[17px] font-semibold tracking-tight">
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-mint/15 text-mint"><Leaf size={16} /></span>
