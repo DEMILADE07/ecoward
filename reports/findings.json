@@ -1,0 +1,329 @@
+{
+ "icu_pre_mean": 71.2,
+ "icu_acute_mean": 81.3,
+ "icu_change_by_country": {
+  "Australia": 0.5,
+  "New Zealand": 3.2,
+  "China": 3.5,
+  "Japan": 3.9,
+  "South Korea": 4.4,
+  "Norway": 5.5,
+  "Brazil": 6.7,
+  "Italy": 6.8,
+  "Finland": 7.6,
+  "Switzerland": 8.0,
+  "United Kingdom": 8.3,
+  "Sweden": 8.6,
+  "Denmark": 8.8,
+  "France": 9.4,
+  "Spain": 9.6,
+  "Mexico": 9.6,
+  "South Africa": 10.0,
+  "United States": 10.1,
+  "Uganda": 10.5,
+  "T\u00fcrkiye": 10.6,
+  "Canada": 11.5,
+  "Germany": 12.2,
+  "Ireland": 12.4,
+  "Austria": 12.8,
+  "Malawi": 13.7,
+  "India": 13.8,
+  "Kenya": 14.3,
+  "Rwanda": 16.3,
+  "Ethiopia": 17.0,
+  "Netherlands": 17.0,
+  "Nigeria": 18.4,
+  "Egypt": 19.9
+ },
+ "ed_low_quarter": "2022 Q3",
+ "ed_low_value": 64.6,
+ "ed_pre_mean": 81.1,
+ "ed_2024q4": 72.2,
+ "resp_pre_mean": 8.88,
+ "resp_peak": [
+  "2021 Q1",
+  11.2
+ ],
+ "resp_return_quarter": "2022 Q4",
+ "wait_2019": 9.4,
+ "wait_2021": 17.7,
+ "wait_change_median": 7.8,
+ "wait_similar_count": 6,
+ "wait_pct_change_median": 86.9,
+ "nordic_de_waits": {
+  "Denmark": {
+   "2021 Q1": 16.3,
+   "2021 Q2": 16.1,
+   "2021 Q3": 16.0,
+   "2021 Q4": 13.7,
+   "2022 Q1": 11.8,
+   "2022 Q2": 10.8,
+   "2022 Q3": 9.5,
+   "2022 Q4": 9.4,
+   "2023 Q1": 9.3,
+   "2023 Q2": 8.8,
+   "2023 Q3": 9.1,
+   "2023 Q4": 8.9,
+   "2024 Q1": 9.1,
+   "2024 Q2": 9.1,
+   "2024 Q3": 9.1,
+   "2024 Q4": 8.9
+  },
+  "Finland": {
+   "2021 Q1": 13.4,
+   "2021 Q2": 13.5,
+   "2021 Q3": 13.1,
+   "2021 Q4": 12.4,
+   "2022 Q1": 10.8,
+   "2022 Q2": 9.8,
+   "2022 Q3": 8.7,
+   "2022 Q4": 9.0,
+   "2023 Q1": 8.8,
+   "2023 Q2": 8.6,
+   "2023 Q3": 8.9,
+   "2023 Q4": 8.5,
+   "2024 Q1": 8.5,
+   "2024 Q2": 8.5,
+   "2024 Q3": 8.9,
+   "2024 Q4": 8.6
+  },
+  "Germany": {
+   "2021 Q1": 24.2,
+   "2021 Q2": 22.8,
+   "2021 Q3": 23.6,
+   "2021 Q4": 18.5,
+   "2022 Q1": 14.6,
+   "2022 Q2": 11.8,
+   "2022 Q3": 9.6,
+   "2022 Q4": 9.4,
+   "2023 Q1": 9.3,
+   "2023 Q2": 9.4,
+   "2023 Q3": 9.2,
+   "2023 Q4": 9.1,
+   "2024 Q1": 9.0,
+   "2024 Q2": 9.2,
+   "2024 Q3": 8.6,
+   "2024 Q4": 9.0
+  },
+  "Norway": {
+   "2021 Q1": 14.4,
+   "2021 Q2": 14.0,
+   "2021 Q3": 13.2,
+   "2021 Q4": 12.1,
+   "2022 Q1": 10.4,
+   "2022 Q2": 9.3,
+   "2022 Q3": 8.8,
+   "2022 Q4": 8.5,
+   "2023 Q1": 8.3,
+   "2023 Q2": 8.1,
+   "2023 Q3": 7.6,
+   "2023 Q4": 8.0,
+   "2024 Q1": 8.5,
+   "2024 Q2": 7.5,
+   "2024 Q3": 8.0,
+   "2024 Q4": 7.5
+  },
+  "Sweden": {
+   "2021 Q1": 16.4,
+   "2021 Q2": 15.6,
+   "2021 Q3": 14.3,
+   "2021 Q4": 13.3,
+   "2022 Q1": 11.8,
+   "2022 Q2": 10.1,
+   "2022 Q3": 9.0,
+   "2022 Q4": 9.4,
+   "2023 Q1": 9.7,
+   "2023 Q2": 9.2,
+   "2023 Q3": 9.4,
+   "2023 Q4": 9.0,
+   "2024 Q1": 9.4,
+   "2024 Q2": 9.2,
+   "2024 Q3": 8.9,
+   "2024 Q4": 8.4
+  }
+ },
+ "uk_vs_eu_waits": {
+  "UK": {
+   "2018": 7.7,
+   "2019": 7.8,
+   "2020": 11.9,
+   "2021": 13.8,
+   "2022": 15.1,
+   "2023": 15.8,
+   "2024": 15.5
+  },
+  "EU": {
+   "2018": 8.9,
+   "2019": 8.9,
+   "2020": 13.4,
+   "2021": 19.2,
+   "2022": 14.9,
+   "2023": 12.6,
+   "2024": 11.5
+  },
+  "UK_vs_2019": {
+   "2018": -0.0,
+   "2019": 0.0,
+   "2020": 4.1,
+   "2021": 6.0,
+   "2022": 7.3,
+   "2023": 8.0,
+   "2024": 7.7
+  }
+ },
+ "spend_uk_avg": 4781,
+ "spend_eu_avg": 5537,
+ "spend_by_year": {
+  "UK": {
+   "2018": 4295.0,
+   "2019": 4437.0,
+   "2020": 4605.0,
+   "2021": 4773.0,
+   "2022": 4925.0,
+   "2023": 5126.0,
+   "2024": 5307.0
+  },
+  "EU": {
+   "2018": 4975.0,
+   "2019": 5157.0,
+   "2020": 5336.0,
+   "2021": 5519.0,
+   "2022": 5729.0,
+   "2023": 5918.0,
+   "2024": 6126.0
+  }
+ },
+ "burnout_by_year": {
+  "2018": 58.1,
+  "2019": 60.1,
+  "2020": 65.5,
+  "2021": 69.2,
+  "2022": 72.3,
+  "2023": 67.6,
+  "2024": 63.7
+ },
+ "vac_burnout_r": 0.58,
+ "vac_burnout_slope": 0.287,
+ "vac_burnout_r_within_year": {
+  "2018": 0.37,
+  "2019": 0.46,
+  "2020": 0.35,
+  "2021": 0.45,
+  "2022": 0.37,
+  "2023": 0.44,
+  "2024": 0.49
+ },
+ "vacancy_uk_eu": {
+  "UK": {
+   "2018": 9.2,
+   "2019": 9.9,
+   "2020": 12.2,
+   "2021": 14.6,
+   "2022": 16.7,
+   "2023": 14.4,
+   "2024": 13.6
+  },
+  "EU": {
+   "2018": 6.3,
+   "2019": 6.5,
+   "2020": 7.6,
+   "2021": 9.0,
+   "2022": 9.7,
+   "2023": 8.5,
+   "2024": 7.2
+  }
+ },
+ "burnout_change_2022_2024": {
+  "UK": -4.2,
+  "other_HIC": -8.8
+ },
+ "cardiovascular_prevalence_pct_2018_2024": {
+  "2018": {
+   "African Region": 2.59,
+   "Eastern Mediterranean Region": 6.06,
+   "European Region": 10.17,
+   "Region of the Americas": 7.34,
+   "South-East Asia Region": 4.45,
+   "Western Pacific Region": 8.76
+  },
+  "2024": {
+   "African Region": 3.43,
+   "Eastern Mediterranean Region": 6.86,
+   "European Region": 11.08,
+   "Region of the Americas": 8.21,
+   "South-East Asia Region": 5.6,
+   "Western Pacific Region": 9.59
+  },
+  "change": {
+   "African Region": 0.84,
+   "Eastern Mediterranean Region": 0.8,
+   "European Region": 0.9,
+   "Region of the Americas": 0.87,
+   "South-East Asia Region": 1.15,
+   "Western Pacific Region": 0.83
+  }
+ },
+ "diabetes_prevalence_pct_2018_2024": {
+  "2018": {
+   "African Region": 4.44,
+   "Eastern Mediterranean Region": 20.82,
+   "European Region": 6.45,
+   "Region of the Americas": 11.08,
+   "South-East Asia Region": 9.72,
+   "Western Pacific Region": 7.37
+  },
+  "2024": {
+   "African Region": 5.18,
+   "Eastern Mediterranean Region": 21.48,
+   "European Region": 7.14,
+   "Region of the Americas": 11.83,
+   "South-East Asia Region": 10.49,
+   "Western Pacific Region": 8.09
+  },
+  "change": {
+   "African Region": 0.74,
+   "Eastern Mediterranean Region": 0.66,
+   "European Region": 0.69,
+   "Region of the Americas": 0.75,
+   "South-East Asia Region": 0.77,
+   "Western Pacific Region": 0.72
+  }
+ },
+ "cancer_hi_lo": {
+  "2018": {
+   "High income": 664.4,
+   "Low income": 77.1
+  },
+  "2019": {
+   "High income": 668.4,
+   "Low income": 74.9
+  },
+  "2020": {
+   "High income": 672.0,
+   "Low income": 74.0
+  },
+  "2021": {
+   "High income": 675.8,
+   "Low income": 71.6
+  },
+  "2022": {
+   "High income": 679.9,
+   "Low income": 71.3
+  },
+  "2023": {
+   "High income": 683.6,
+   "Low income": 69.6
+  },
+  "2024": {
+   "High income": 688.3,
+   "Low income": 68.4
+  }
+ },
+ "los_country_range": [
+  "Egypt",
+  4.0,
+  "South Korea",
+  17.8
+ ],
+ "los_readmit_country_r": 0.24
+}
