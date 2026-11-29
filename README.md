@@ -30,7 +30,26 @@ So instead of building a dashboard that only looks backwards, I wanted a tool th
 
 **4. Act.** One click generates a board action brief. If an xAI key is configured it's written by Grok, using only EcoWard's numbers. Otherwise it falls back to a data-driven template.
 
-There's also a **Board insights** page that answers every question in the challenge brief with a chart and a measured number.
+**5. Ask.** "Ask EcoWard" is a chat assistant on every page (Grok 4.7). It answers questions like *"which 3 regions should we act on first?"* using only EcoWard's fact base (findings, forecasts, scenario results, sourced factors), and it says which numbers are observed, forecast or assumed.
+
+There's also a **Board insights** page that answers every question in the challenge brief with a chart and a measured number, and a **Data & sources** page that shows where every number comes from.
+
+## External data (and why I trust the synthetic data)
+
+The organisers' dataset covers hospital performance but has nothing on waste, carbon or cost. So I brought in:
+
+| Source | What it gives us | Used for |
+|---|---|---|
+| **World Bank WDI API** ([`src/external/world_bank.py`](src/external/world_bank.py)) | 1,520 real observations for the same 32 countries: beds, health spend, doctors, nurses | Reality-checking the synthetic data |
+| WHO health-care waste fact sheet | 0.5 / 0.2 kg hazardous waste per bed-day (high / low income), ~15% of waste is truly hazardous | Waste generation + the segregation target |
+| Rizan et al. 2021, *J. Cleaner Production* | 1,074 / 172 / 21 kg CO₂e per tonne for incineration / energy-from-waste / recycling | Carbon impact |
+| NHS Digital disposal prices | £189 / £129 / £100 per tonne | Cost impact |
+| Hospital waste audits (McCabe 2024, McGain 2009) | 14–43% of general waste is recyclable | Recyclable share (25%, conservative) |
+| US EPA | 4.6 t CO₂ per car per year | Making tonnes relatable |
+
+**Reality check:** compared with the World Bank, the synthetic data tracks reality closely: correlation of **0.99 for beds and health spend, 0.98 for doctors, 0.97 for nurses**. So the scenario ranks countries the way the real world does.
+
+All factors with their sources and status are in [`data/external/waste_factors.csv`](data/external/waste_factors.csv).
 
 ## Is the AI actually any good?
 
@@ -54,13 +73,14 @@ Things I was careful about:
 - Sweden, Norway, Denmark, Finland and Germany were back to their 2019 waiting times by 2024. **The UK is still 7.7 weeks above its 2019 level.**
 - The UK spends about **14% less per person** than the EU average, every single year, and runs a **12.9% vacancy rate vs 7.8%** in the EU.
 - Recorded cancer incidence *fell* 11% in low-income countries while rising in high-income ones. That's almost certainly about detection and registries, not less cancer.
+- If the 102 regions that keep patients longer than their peers cut half a day (capped at the peer median) and fixed waste segregation, that's about **35M bed-days, 4.2M extra patients, 291k t CO₂e and $29.5M in disposal costs per quarter** (scenario, assumptions on screen).
 
 Full numbers are in [`reports/findings.md`](reports/findings.md).
 
 ## Honest limitations
 
 - The dataset is **synthetic** (simulated by the organisers). Everything here is a finding *within that scenario*, not a claim about real countries.
-- The data has no inventory, expiry, procurement, energy or waste fields. The waste side uses WHO benchmarks, and some factors (recyclable share, CO₂e per kg) are still marked as placeholders in [`data/external/waste_factors.csv`](data/external/waste_factors.csv).
+- The data has no inventory, expiry, procurement, energy or waste fields. The waste side uses published external benchmarks. The CO₂e and cost factors come from UK studies and are applied to every country, and WHO doesn't publish middle-income waste rates, so those are interpolated.
 - General bed occupancy isn't in the data (only ICU), so it's a slider in the planner.
 - The forecast drivers show what the model relied on, not proven causes.
 
@@ -68,7 +88,8 @@ Full numbers are in [`reports/findings.md`](reports/findings.md).
 
 ```
 data/raw/            organiser files (CSV + brief + data dictionary)
-data/external/       WHO waste factors + assumptions
+data/external/       World Bank pull + waste / carbon / cost factors with sources
+src/external/        World Bank API pull + reality check
 src/pipeline/        cleaning + joins (with integrity checks)
 src/analysis/        answers to every question in the brief
 src/model/           forecasting + back-testing + SHAP explanations
@@ -84,7 +105,7 @@ reports/             generated findings + model evaluation
 
 - The web app lives in [`web/`](web) (Next.js 16, React 19, Tailwind, Recharts) and is deployed on **Vercel**, with the project's Root Directory set to `web`. Every push to `main` redeploys automatically.
 - All data the app needs is pre-computed by the Python pipeline and exported as JSON into `web/src/data/`, so the site is fast and needs no database.
-- The only server-side piece is `web/src/app/api/brief/route.ts`. It calls xAI's Grok (`grok-4.7` by default) to write the board brief. The key is a Vercel environment variable (`XAI_API_KEY`), never in the repo. Without it, the app falls back to a template.
+- The only server-side pieces are two API routes that call xAI's Grok (`grok-4.7` by default): `web/src/app/api/brief/route.ts` writes the board brief, and `web/src/app/api/ask/route.ts` powers the Ask EcoWard chat (streamed). The key is a Vercel environment variable (`XAI_API_KEY`), never in the repo. Without it, the brief falls back to a template and the chat says it's unavailable.
 
 ## Running it yourself
 
@@ -92,6 +113,7 @@ reports/             generated findings + model evaluation
 # analysis + model (Python 3.12)
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python src/pipeline/build.py
+.venv/bin/python src/external/world_bank.py      # uses the cached pull; --refresh to re-download
 .venv/bin/python src/analysis/brief_findings.py
 .venv/bin/python src/model/forecast.py
 .venv/bin/python src/export/export_web.py
@@ -104,4 +126,4 @@ To turn on Grok-written briefs, set `XAI_API_KEY` (and optionally `XAI_MODEL`) a
 
 ---
 
-Built by Demilade Kolawole-Jacobs · data: 10Alytics Hackathon (synthetic) · waste benchmarks: WHO health-care waste fact sheet
+Built by Demilade Kolawole-Jacobs · data: 10Alytics Hackathon (synthetic) · external: World Bank, WHO, Rizan et al. 2021, NHS Digital, US EPA

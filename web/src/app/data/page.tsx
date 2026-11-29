@@ -47,9 +47,9 @@ function Scat({ m }: { m: (typeof MEASURES)[number] }) {
         <ResponsiveContainer>
           <ScatterChart margin={{ top: 8, right: 12, bottom: 18, left: 0 }}>
             <CartesianGrid />
-            <XAxis type="number" dataKey="real" domain={[0, max]} tickLine={false} tickFormatter={(v) => fmt(v, 0)}
+            <XAxis type="number" dataKey="real" domain={[0, max]} ticks={[0, max / 4, max / 2, (3 * max) / 4, max]} tickLine={false} tickFormatter={(v) => fmt(v, 0)}
               label={{ value: "World Bank (real)", position: "insideBottom", offset: -10, fill: "#93a89d", fontSize: 11 }} />
-            <YAxis type="number" dataKey="synthetic" domain={[0, max]} tickLine={false} width={max >= 1000 ? 62 : 44} tickFormatter={(v) => fmt(v, 0)}
+            <YAxis type="number" dataKey="synthetic" domain={[0, max]} ticks={[0, max / 4, max / 2, (3 * max) / 4, max]} tickLine={false} width={max >= 1000 ? 62 : 44} tickFormatter={(v) => fmt(v, 0)}
               label={{ value: "Organiser data", angle: -90, position: "insideLeft", offset: 4, fill: "#93a89d", fontSize: 11, dy: 40 }} />
             <ReferenceLine segment={[{ x: 0, y: 0 }, { x: max, y: max }]} stroke="#5d7268" strokeDasharray="4 4" />
             <Tooltip cursor={false} content={({ active, payload }) => {
