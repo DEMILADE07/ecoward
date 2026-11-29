@@ -86,49 +86,65 @@ export async function POST(req: Request) {
   cached ??= factBase();
   const sys = SYSTEM + cached + (body.context ? `\n\nTHE USER IS CURRENTLY LOOKING AT: ${String(body.context).slice(0, 200)}` : "");
 
+  const debug = new URL(req.url).searchParams.has("debug");
+  const t0 = Date.now();
+  const ms = () => `${((Date.now() - t0) / 1000).toFixed(1)}s`;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 55000);
-  let up: Response;
-  try {
-    up = await fetch("https://api.x.ai/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model: MODEL, temperature: 0.2, max_tokens: 450, stream: true, messages: [{ role: "system", content: sys }, ...msgs] }),
-      signal: ctrl.signal,
-    });
-  } catch (e) {
-    clearTimeout(timer);
-    return new Response(`Couldn't reach Grok (${(e as Error)?.name || "error"}).`, { status: 502 });
-  }
-  if (!up.ok || !up.body) {
-    clearTimeout(timer);
-    console.error("xai ask error", up.status, (await up.text()).slice(0, 300));
-    return new Response(`Grok returned an error (${up.status}).`, { status: 502 });
-  }
+  const timer = setTimeout(() => ctrl.abort(), 57000);
+  const enc = new TextEncoder(), dec = new TextDecoder();
 
-  // Convert the OpenAI-style SSE stream into plain text chunks.
-  const reader = up.body.getReader();
-  const dec = new TextDecoder(), enc = new TextEncoder();
-  let buf = "";
+  // Respond straight away and stream Grok's answer into it as plain text.
   const stream = new ReadableStream({
-    async pull(controller) {
-      const { done, value } = await reader.read();
-      if (done) { clearTimeout(timer); controller.close(); return; }
-      buf += dec.decode(value, { stream: true });
-      const lines = buf.split("\n");
-      buf = lines.pop() || "";
-      for (const line of lines) {
-        const l = line.trim();
-        if (!l.startsWith("data:")) continue;
-        const data = l.slice(5).trim();
-        if (data === "[DONE]") continue;
-        try {
-          const delta = JSON.parse(data)?.choices?.[0]?.delta?.content;
-          if (delta) controller.enqueue(enc.encode(delta));
-        } catch { /* partial line */ }
+    async start(controller) {
+      const say = (s: string) => controller.enqueue(enc.encode(s));
+      try {
+        const up = await fetch("https://api.x.ai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+          body: JSON.stringify({ model: MODEL, temperature: 0.2, max_tokens: 1200, stream: true, messages: [{ role: "system", content: sys }, ...msgs] }),
+          signal: ctrl.signal,
+        });
+        if (debug) say(`[headers ${up.status} at ${ms()}, sys ${sys.length} chars]\n`);
+        if (!up.ok || !up.body) {
+          const detail = (await up.text()).slice(0, 300);
+          console.error("xai ask error", up.status, detail);
+          say(`Sorry, Grok returned an error (${up.status}).${debug ? " " + detail : ""}`);
+          return;
+        }
+        const reader = up.body.getReader();
+        let buf = "", first = true, sample = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop() || "";
+          for (const line of lines) {
+            const l = line.trim();
+            if (!l.startsWith("data:")) continue;
+            const data = l.slice(5).trim();
+            if (data === "[DONE]") continue;
+            if (debug && sample < 2) { say(`[raw ${ms()}: ${data.slice(0, 220)}]\n`); sample++; }
+            try {
+              const delta = JSON.parse(data)?.choices?.[0]?.delta?.content;
+              if (delta) {
+                if (debug && first) say(`[first text at ${ms()}]\n`);
+                first = false;
+                say(delta);
+              }
+            } catch { /* partial line */ }
+          }
+        }
+        if (debug) say(`\n[done at ${ms()}]`);
+      } catch (e) {
+        console.error("xai ask failed", e);
+        say(`\nSorry, Grok took too long to answer (${(e as Error)?.name || "error"}). Try a shorter question.`);
+      } finally {
+        clearTimeout(timer);
+        controller.close();
       }
     },
-    cancel() { clearTimeout(timer); reader.cancel(); },
+    cancel() { clearTimeout(timer); ctrl.abort(); },
   });
-  return new Response(stream, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  return new Response(stream, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" } });
 }
