@@ -1,0 +1,6 @@
+pandas>=2.2
+numpy
+scikit-learn
+lightgbm>=4
+streamlit>=1.40
+plotly>=5
