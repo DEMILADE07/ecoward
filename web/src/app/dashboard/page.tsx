@@ -14,7 +14,7 @@ const TABS = [
   { k: "scores", label: "Scorecards", icon: Award },
   { k: "region", label: "Region deep-dive", icon: MapPin },
   { k: "planner", label: "Waste planner", icon: SlidersHorizontal },
-  { k: "model", label: "Model evidence", icon: ShieldCheck },
+  { k: "model", label: "How the AI works", icon: ShieldCheck },
 ] as const;
 type TabK = (typeof TABS)[number]["k"];
 

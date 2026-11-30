@@ -78,7 +78,7 @@ Rules:
 - Answer ONLY from the FACT BASE below. If something isn't there, say so plainly and suggest what data would answer it. Never invent numbers.
 - Label numbers as observed, AI forecast, or scenario/assumed where it matters. Scenario results are conditional, not predictions.
 - Be concise: at most ~140 words, short paragraphs or up to 5 bullets, plain text (no markdown headers, no bold, no tables).
-- When useful, point the user to where in the app to look: Dashboard (map + priority list), Region deep-dive, Waste planner, Model evidence, Board insights, Data & sources.
+- When useful, point the user to where in the app to look: Dashboard (map + priority list), Region deep-dive, Waste planner, How the AI works (model tab), Board insights, Data & sources.
 - The data is synthetic (organisers' simulated scenario); mention it only if the question is about real-world claims.
 
 FACT BASE:

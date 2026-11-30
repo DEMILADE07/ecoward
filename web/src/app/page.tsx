@@ -4,7 +4,7 @@ import { ArrowRight, Activity, Clock4, Users, BedDouble, Brain, Search, Recycle,
 import { networkOutlook, CompareRows, horizonNote } from "@/components/Outlook";
 import Image from "next/image";
 import { Counter, Reveal, Footnote } from "@/components/ui";
-import { regions, insights, model, growth, topPriority } from "@/lib/data";
+import { regions, insights, model, growth, topPriority, drivers } from "@/lib/data";
 import { scores, QUADRANTS, GRADE_COLOR } from "@/lib/score";
 import { runScenario, DEFAULTS } from "@/lib/engine";
 
@@ -31,6 +31,11 @@ const starScore = scores[star.id];
 const ticker = [...regions].sort((a, b) => b.pressure - a.pressure).slice(0, 18);
 
 const fmtK = (n: number) => Math.round(n).toLocaleString("en-GB");
+const starPlan = runScenario(star.beds, star.los, star.income, star.peer_los, DEFAULTS);
+const starDrivers = drivers[star.id].wait.slice(0, 3);
+const prettySignal = (n: string) => n.replace(/^elective wait weeks/, "Elective wait").replace(/^burnout index \(latest staff survey\)/, "Staff burnout (survey)")
+  .replace(/^icu occupancy pct/, "ICU occupancy").replace(/^ed 4hr pct/, "ED 4-hour %").replace(/^excess mortality per 100k/, "Excess mortality").replace(/^respiratory illness pct/, "Respiratory illness");
+const topSignals = Object.entries(ev.elective_wait_weeks.top_features as Record<string, number>).slice(0, 5);
 
 export default function Home() {
   return (
@@ -47,9 +52,9 @@ export default function Home() {
               Predict the pressure.<br /><span className="text-gradient">Prevent the waste.</span>
             </h1>
             <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-muted">
-              EcoWard is an AI planning tool for health authorities. It forecasts where capacity will strain next quarter,
-              explains why, and turns that warning into a waste-prevention and recycling plan — so systems treat more
-              patients with fewer resources.
+              EcoWard helps health authorities see which regions will run short of beds next quarter, explains why,
+              and turns that warning into a plan to waste less: fewer unnecessary days in hospital, rubbish in the right
+              bin, and more of it recycled. More patients treated, less waste burned.
             </p>
           </Reveal>
           <Reveal delay={0.1}>
@@ -57,9 +62,9 @@ export default function Home() {
               <Link href="/dashboard" className="group inline-flex items-center gap-2 rounded-xl bg-mint px-5 py-3 font-semibold text-bg transition hover:bg-[#5ef0b0]">
                 Open the dashboard <ArrowRight size={18} className="transition group-hover:translate-x-0.5" />
               </Link>
-              <Link href="/insights" className="inline-flex items-center gap-2 rounded-xl border border-line px-5 py-3 font-medium text-ink hover:bg-white/5">
-                Read the board insights
-              </Link>
+              <a href="#explained" className="inline-flex items-center gap-2 rounded-xl border border-line px-5 py-3 font-medium text-ink hover:bg-white/5">
+                New here? It&apos;s explained in plain words ↓
+              </a>
             </div>
           </Reveal>
           <Reveal delay={0.2}>
@@ -127,6 +132,115 @@ export default function Home() {
                     <span className="font-medium text-ink">{q}</span><span className="text-muted">{a}</span><span className="text-mint">{b}</span>
                   </div>
                 ))}
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* PLAIN WORDS */}
+      <section id="explained" className="relative mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+        <Reveal>
+          <div className="font-mono text-[12px] uppercase tracking-[.18em] text-mint">EcoWard in plain words</div>
+          <h2 className="mt-3 max-w-3xl font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">Four ideas. <span className="text-gradient">That&apos;s the whole plan.</span></h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">Every number below is for {star.name}, today&apos;s top priority. The dashboard does the same for all 212 regions.</p>
+        </Reveal>
+        <div className="mt-8 grid gap-5 lg:grid-cols-2">
+          {[
+            { img: "/img/bed.jpg", alt: "Empty hospital beds on a ward", n: "01", k: "The unit", t: "What is a bed-day?",
+              chip: ["1 patient × 1 bed × 1 day", "= 1 bed-day"],
+              d: <>Like a hotel night, but in hospital. A patient who stays 5 days uses 5 bed-days. A region only has so many bed-days each quarter; when they run out, people wait. And every bed-day makes waste: gloves, gowns, packaging, about <b className="text-ink">{starPlan.kgPerBedDay.toFixed(1)} kg</b> here. <b className="text-ink">More bed-days means more waste.</b></> },
+            { img: "/img/corridor.jpg", alt: "A nurse walking down a hospital corridor", n: "02", k: "Prevent", t: "Why half a day matters",
+              chip: [`${fmtK(starPlan.released)} bed-days`, "freed every quarter"],
+              d: <>Patients here stay <b className="text-ink">{star.los.toFixed(1)} days</b>; similar regions manage <b className="text-ink">{star.peer_los.toFixed(1)}</b>. The extra time is often waiting: for a test, a sign-off, a ride home. Cut just <b className="text-ink">half a day</b>, never below what peers already do, and the freed beds treat <b className="text-mint">{fmtK(starPlan.extraPatients)} more patients a quarter</b> with no new building. If readmissions rise, the region&apos;s grade drops.</> },
+            { img: "/img/biohazard.jpg", alt: "A mixed bin of hospital rubbish", n: "03", k: "Segregate + recycle", t: "Put rubbish in the right bin",
+              chip: ["30% → 15%", "sent to the incinerator"],
+              d: <>Hazardous waste is burned at high heat: dirty and expensive. Hospitals put about <b className="text-ink">30%</b> of their rubbish in that bin; the WHO says only about <b className="text-ink">15%</b> needs to be there. The rest is packaging and paper in the wrong bin. Sort it, then recycle half of the clean cardboard, plastic, glass and metal. Here that saves about <b className="text-mint">{fmtK(starPlan.co2Saved / 1000)} t CO₂e</b> and <b className="text-mint">${fmtK(starPlan.costSaved / 1000)}k</b> a quarter.</> },
+            { img: "/img/recycle.jpg", alt: "Colour-coded recycling bins", n: "04", k: "Look ahead", t: "More people, less burning",
+              chip: [`${fmtK(starScore.bedsBau2030)} → ${fmtK(starScore.bedsEco2030)}`, "new beds needed by 2030"],
+              d: <>Using {star.country}&apos;s real population growth from the World Bank, doing nothing needs <b className="text-coral">{fmtK(starScore.bedsBau2030)} new beds</b> by 2030, and burns more waste every year. With the plan, today&apos;s beds absorb the growth: <b className="text-mint">{fmtK(starScore.bedsEco2030)} new beds</b>. Across all 212 regions: <b className="text-ink">{Math.round((out.bau.extraBeds - out.eco.extraBeds) / 1000)}k fewer beds</b> and <b className="text-ink">{Math.round((1 - out.eco.incineratedT / out.todayIncineratedT) * 100)}% less burned</b> than today.</> },
+          ].map((c, i) => (
+            <Reveal key={c.n} delay={i * 0.05}>
+              <div className="card grid h-full overflow-hidden sm:grid-cols-[230px_1fr]">
+                <div className="relative h-52 sm:h-full">
+                  <Image src={c.img} alt={c.alt} fill sizes="(min-width: 640px) 230px, 100vw" className={`object-cover ${c.img.includes("bins") ? "object-bottom" : ""}`} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-bg/90 via-bg/10 to-transparent" />
+                  <div className="absolute inset-x-3 bottom-3 rounded-xl border border-white/10 bg-bg/75 px-3 py-2 backdrop-blur-md">
+                    <div className="font-display text-lg font-semibold leading-tight text-mint">{c.chip[0]}</div>
+                    <div className="text-[11px] text-muted">{c.chip[1]}</div>
+                  </div>
+                </div>
+                <div className="p-5 sm:p-6">
+                  <div className="font-mono text-[11px] uppercase tracking-[.16em] text-mint">{c.n} · {c.k}</div>
+                  <h3 className="mt-2 font-display text-xl font-semibold">{c.t}</h3>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{c.d}</p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal>
+          <div className="mt-5 flex items-start gap-3 rounded-2xl bg-amber/90 px-5 py-4 text-[14px] text-bg">
+            <Recycle size={18} className="mt-0.5 shrink-0" />
+            <span><b>Prevent → segregate → recycle.</b> The waste hierarchy, in that order: make less, burn only what must be burned, reuse the rest. That&apos;s how a growing population gets more care without more waste. <span className="opacity-75">SDG 12.2 · 12.4 · 12.5</span></span>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* HOW THE AI WORKS */}
+      <section className="relative mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+        <Reveal>
+          <div className="card overflow-hidden">
+            <div className="grid lg:grid-cols-[1fr_340px]">
+              <div className="p-6 sm:p-8">
+                <div className="font-mono text-[12px] uppercase tracking-[.18em] text-mint">The AI</div>
+                <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight">A forecast that <span className="text-gradient">shows its working</span>.</h2>
+                <div className="mt-6 font-mono text-[11px] uppercase tracking-[.14em] text-muted">1 · Reads 36 signals per region, every quarter</div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {["Wait now", "Wait trend", "ICU occupancy", "ED 4-hour %", "Excess mortality", "Respiratory illness", "Length of stay", "Readmissions", "Staff burnout", "Vacancies", "Nurses", "Doctors"].map((s) => (
+                    <span key={s} className="rounded-md border border-line bg-white/[.03] px-2 py-1 font-mono text-[11px] text-ink/80">{s}</span>
+                  ))}
+                </div>
+                <div className="my-3 pl-4 text-mint">↓</div>
+                <div className="grid gap-4 rounded-2xl bg-mint/90 p-5 text-bg sm:grid-cols-[1fr_auto] sm:items-center">
+                  <div>
+                    <div className="font-mono text-[11px] uppercase tracking-[.14em] opacity-70">2 · Gradient-boosted trees (LightGBM)</div>
+                    <div className="mt-1 font-display text-lg font-semibold leading-snug">Many small decision trees, each correcting the mistakes of the last, learn how waits and ICU occupancy change one quarter ahead.</div>
+                  </div>
+                  <div className="rounded-xl bg-bg px-4 py-3 text-ink">
+                    <div className="font-display text-2xl font-semibold text-mint">{ev.elective_wait_weeks.lightgbm_vs_best_baseline_pct}% better</div>
+                    <div className="text-[11px] text-muted">than the best simple rule, on {fmtK(ev.elective_wait_weeks.n_test)} quarters it never saw</div>
+                  </div>
+                </div>
+                <div className="my-3 pl-4 text-mint">↓</div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {[
+                    { t: "A forecast", d: `${star.name}: ${star.fc_wait.toFixed(1)}-week wait next quarter.` },
+                    { t: "An honest range", d: `80% of the time the truth lands within ${Math.abs(ev.elective_wait_weeks.interval_80[0]).toFixed(1)} weeks below to ${ev.elective_wait_weeks.interval_80[1].toFixed(1)} above.` },
+                    { t: "The reasons (SHAP)", d: `Which signals pushed it up or down. Here: ${starDrivers.map(([n, v]) => `${prettySignal(n).split(":")[0]} ${v > 0 ? "↑" : "↓"}`).join(", ")}.` },
+                  ].map((h, i) => (
+                    <div key={h.t} className="rounded-xl border border-line bg-white/[.03] p-4">
+                      <div className="font-mono text-[11px] uppercase tracking-[.14em] text-mint">3{"abc"[i]} · {h.t}</div>
+                      <p className="mt-1 text-[13px] leading-relaxed text-muted">{h.d}</p>
+                    </div>
+                  ))}
+                </div>
+                <Link href="/dashboard?tab=model" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-mint hover:underline">See how the model was built and tested <ArrowRight size={16} /></Link>
+              </div>
+              <div className="relative min-h-[320px]">
+                <Image src="/img/tablet.jpg" alt="Two clinicians reviewing data on a tablet" fill sizes="(min-width: 1024px) 340px, 100vw" className="object-cover object-[35%_center]" />
+                <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent lg:bg-gradient-to-r" />
+                <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/10 bg-bg/80 p-4 backdrop-blur-md">
+                  <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-muted">Strongest signals, whole dataset</div>
+                  <div className="mt-2 space-y-1.5">
+                    {topSignals.map(([n, v]) => (
+                      <div key={n} className="text-[11px]">
+                        <div className="flex justify-between text-ink/85"><span>{prettySignal(n)}</span><span className="text-muted">{Math.round(v * 100)}%</span></div>
+                        <div className="mt-0.5 h-1.5 rounded-full bg-white/5"><div className="h-full rounded-full bg-mint" style={{ width: `${(v / topSignals[0][1]) * 100}%` }} /></div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>

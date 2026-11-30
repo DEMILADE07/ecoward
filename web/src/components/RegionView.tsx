@@ -102,7 +102,7 @@ export default function RegionView({ r }: { r: Region }) {
               ))}
             </div>
           </div>
-          <p className="mb-2 text-xs text-muted">Top signals pushing the forecast up <span className="text-coral">■</span> or down <span className="text-mint">■</span> (TreeSHAP, {tgt === "wait" ? "weeks" : "pts"}).</p>
+          <p className="mb-2 text-xs text-muted">Each bar is one signal: how many weeks it adds or takes away from the forecast. Top signals pushing it up <span className="text-coral">■</span> or down <span className="text-mint">■</span> (TreeSHAP, {tgt === "wait" ? "weeks" : "pts"}).</p>
           <div className="h-[260px]">
             <ResponsiveContainer>
               <BarChart data={drv} layout="vertical" margin={{ left: 8, right: 16 }}>
