@@ -44,6 +44,8 @@ It follows the waste hierarchy: **prevent** (shorter avoidable stays), **segrega
 
 I deliberately didn't grade recycling. The dataset has no measured recycling, so a recycling score would only repeat my own assumptions. Recycling is shown as a *potential* instead, and a waste-audit feed is on the roadmap.
 
+**3d. Try the AI on your own data.** The "Try the AI" page lets anyone fill in a sheet (or upload a CSV) with a region's last 3–4 quarters and get next quarter's wait and ICU forecast, its 80% range and the reasons. It runs the exact trained LightGBM trees in the browser (exported by `src/export/export_model.py`), so nothing is uploaded; the built-in example reproduces the published Brazil Region 03 forecast to the decimal.
+
 **4. Act.** One click generates a board action brief. If an xAI key is configured it's written by Grok, using only EcoWard's numbers. Otherwise it falls back to a data-driven template.
 
 **5. Ask.** "Ask EcoWard" is a chat assistant on every page (Grok 4.7). It answers questions like *"which 3 regions should we act on first?"* using only EcoWard's fact base (findings, forecasts, scenario results, sourced factors), and it says which numbers are observed, forecast or assumed.
@@ -135,6 +137,7 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python src/analysis/brief_findings.py
 .venv/bin/python src/model/forecast.py
 .venv/bin/python src/export/export_web.py
+.venv/bin/python src/export/export_model.py   # trees for the Try the AI page
 
 # web app
 cd web && npm install && npm run dev     # http://localhost:3000
