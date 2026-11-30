@@ -3,6 +3,7 @@
 // here on the server from the same JSON the app uses, and the answer is streamed back as text.
 import { regions, countries, insights, model, factors, reality, topPriority, growth } from "@/lib/data";
 import { networkOutlook } from "@/components/Outlook";
+import { scores, QUADRANTS, quadrantCounts } from "@/lib/score";
 import { runScenario, DEFAULTS } from "@/lib/engine";
 
 const MODEL = process.env.XAI_MODEL || "grok-4.7";
@@ -20,8 +21,8 @@ function factBase() {
       t_recycled: s.t_recycled + o.recycled / 1000, t_co2e: s.t_co2e + o.co2Saved / 1000, usd: s.usd + o.costSaved };
   }, { bed_days: 0, patients: 0, t_out_of_incineration: 0, t_recycled: 0, t_co2e: 0, usd: 0 });
 
-  const regionCsv = ["code,name,country,income,area,beds,wait_wks_2024Q4,wait_forecast_2025Q1,icu_pct,icu_forecast,ed_4hr_pct,los_days,peer_los,los_gap,readmit_pct,burnout,vacancy_pct,pressure_0_100",
-    ...regions.map((r) => [r.code, r.name, r.country, r.income, r.area, Math.round(r.beds), r.wait, r.fc_wait, r.icu, r.fc_icu, r.ed, r.los, r.peer_los, r.los_gap, r.readmit, r.burnout, r.vacancy, r.pressure].join(","))].join("\n");
+  const regionCsv = ["code,name,country,income,area,beds,wait_wks_2024Q4,wait_forecast_2025Q1,icu_pct,icu_forecast,ed_4hr_pct,los_days,peer_los,los_gap,readmit_pct,burnout,vacancy_pct,pressure_0_100,grade,box,waste_at_stake_t_qtr,recycling_potential_t_qtr",
+    ...regions.map((r) => { const sc = scores[r.id]; return [r.code, r.name, r.country, r.income, r.area, Math.round(r.beds), r.wait, r.fc_wait, r.icu, r.fc_icu, r.ed, r.los, r.peer_los, r.los_gap, r.readmit, r.burnout, r.vacancy, r.pressure, sc.grade, QUADRANTS[sc.quadrant].label, Math.round(sc.wasteAtStakeT), Math.round(sc.recyclablePotentialT)].join(","); })].join("\n");
   const countryCsv = ["country,income,pressure,wait_forecast,wait_2019,wait_2024,icu_pre,icu_acute,los",
     ...countries.map((c) => [c.country, c.income, c.pressure, c.fc_wait, c.wait_2019, c.wait_2024, c.icu_pre, c.icu_acute, c.los].join(","))].join("\n");
   const top = topPriority.slice(0, 15).map((r) => {
@@ -54,6 +55,7 @@ REALITY CHECK vs World Bank (real data, same 32 countries): ${Object.entries(rea
 SCENARIO METHOD (assumptions, not predictions): bed-days = beds × 75% occupancy × 91; waste = bed-days × WHO hazardous kg/bed-day ÷ 0.15. Cut stay 0.5 d (capped at peer median), freed beds treat backlog patients; hazardous share 30% → 15% (WHO); recycle 50% of the recyclable 25% of general waste. CO2e: incineration 1.074, energy-from-waste 0.172, recycling 0.021 kg/kg (Rizan et al. 2021). Cost: NHS £189/£129/£100 per t, USD at 1.27.
 NETWORK TOTAL per quarter (102 over-staying regions): ${Math.round(tot.bed_days)} bed-days, ${Math.round(tot.patients)} extra patients, ${Math.round(tot.t_out_of_incineration)} t out of incineration, ${Math.round(tot.t_recycled)} t recycled, ${Math.round(tot.t_co2e)} t CO2e, $${Math.round(tot.usd)} disposal cost.
 2030 OUTLOOK (all 212 regions; World Bank population growth 2020–24 average held flat to 2030; demand assumed to grow with population; ageing not modelled so conservative). Per quarter in 2030: patients ${Math.round(ol.patientsToday)} today → ${Math.round(ol.patients2030)}. Business as usual (today's stays, 30% hazardous, no recycling): ${Math.round(ol.bau.extraBeds)} new beds needed, ${Math.round(ol.bau.incineratedT)} t incinerated, 0 t recycled, ${ol.bau.kgPerPatient.toFixed(1)} kg waste/patient. EcoWard path (same plan as above): ${Math.round(ol.eco.extraBeds)} new beds, ${Math.round(ol.eco.incineratedT)} t incinerated (today ${Math.round(ol.todayIncineratedT)} t), ${Math.round(ol.eco.recycledT)} t recycled, ${ol.eco.kgPerPatient.toFixed(1)} kg/patient.
+SCORECARDS (Dashboard → Scorecards tab): each region gets a grade A–F for bed-day efficiency = average stay ÷ income-group median stay (A ≤0.85, B ≤0.95, C ≤1.05, D ≤1.2, E ≤1.4, F above), one step lower if 30-day readmissions are >2 pts above peers (safety guardrail). Observed data. Each region also lands in a box: Act now (pressure ≥60 and stays above peers: ${quadrantCounts.act} regions), Fix capacity (pressure ≥60, stays efficient: ${quadrantCounts.capacity}), Green quick win (pressure <60, stays above peers: ${quadrantCounts.quick}), Monitor (${quadrantCounts.monitor}). Waste at stake = waste from closing the full stay gap to peers. Recycling potential is ASSUMED (50% capture of the recyclable 25%); there is NO measured recycling in the dataset, so regions are not graded on recycling — a monthly waste-audit feed would allow that.
 HOW ECOWARD REDUCES WASTE (waste hierarchy): 1 Prevent: shorter avoidable stays mean fewer bed-days and less waste per patient, and freed beds absorb population growth. 2 Segregate: only truly hazardous waste (~15%, WHO) to incineration. 3 Recycle: capture recyclable general waste (packaging, cardboard, paper, clean rigid plastics, glass, metal; audits find 14–43% recyclable, we use 25%, capture 50%).
 POPULATION BY COUNTRY (World Bank):
 ${growthCsv}

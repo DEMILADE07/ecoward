@@ -55,4 +55,7 @@ input[type="range"] { accent-color: #3ddc97; width: 100%; }
 .reveal.armed { opacity: 0; }
 .reveal.in { animation: rise .6s cubic-bezier(.16,1,.3,1) both; }
 .fade-in { animation: rise .3s ease-out both; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+.ticker { animation: ticker 60s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ticker { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .reveal.armed { opacity: 1; } .reveal.in, .fade-in { animation: none; } }

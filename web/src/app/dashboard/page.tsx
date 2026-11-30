@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Globe2, MapPin, SlidersHorizontal, ShieldCheck, Search } from "lucide-react";
+import { Globe2, MapPin, SlidersHorizontal, ShieldCheck, Search, Award } from "lucide-react";
+import Scorecard from "@/components/Scorecard";
 import Overview from "@/components/Overview";
 import RegionView from "@/components/RegionView";
 import Planner from "@/components/Planner";
@@ -10,6 +11,7 @@ import { regions, regionById, topPriority } from "@/lib/data";
 
 const TABS = [
   { k: "overview", label: "System overview", icon: Globe2 },
+  { k: "scores", label: "Scorecards", icon: Award },
   { k: "region", label: "Region deep-dive", icon: MapPin },
   { k: "planner", label: "Waste planner", icon: SlidersHorizontal },
   { k: "model", label: "Model evidence", icon: ShieldCheck },
@@ -76,12 +78,13 @@ export default function Dashboard() {
 
       <div key={tab} className="fade-in">
           {tab === "overview" && <Overview sel={sel} setSel={pick} country={country} setCountry={pickCountry} />}
+          {tab === "scores" && <Scorecard sel={sel} setSel={(id) => { setSelId(id); setCountry(regionById(id).iso3); }} />}
           {tab === "region" && <RegionView r={sel} />}
           {tab === "planner" && <Planner r={sel} />}
           {tab === "model" && <ModelView r={sel} />}
       </div>
 
-      {tab !== "planner" && tab !== "overview" && (
+      {tab !== "planner" && tab !== "overview" && tab !== "scores" && (
         <div className="mt-6 flex justify-end">
           <button onClick={() => setTab(tab === "region" ? "planner" : "overview")} className="rounded-xl bg-mint px-4 py-2 text-sm font-semibold text-bg">
             {tab === "region" ? "Plan waste reduction for this region →" : "← Back to overview"}

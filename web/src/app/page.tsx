@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Activity, Clock4, Users, BedDouble, Brain, Search, Recycle, FileCheck2, ShieldCheck, Database, TrendingUp, Flame } from "lucide-react";
+import { ArrowRight, Activity, Clock4, Users, BedDouble, Brain, Search, Recycle, FileCheck2, ShieldCheck, Database, TrendingUp } from "lucide-react";
 import { networkOutlook, CompareRows, horizonNote } from "@/components/Outlook";
-import LoopVisual from "@/components/LoopVisual";
+import Image from "next/image";
 import { Counter, Reveal, Footnote } from "@/components/ui";
-import { regions, insights, model, growth } from "@/lib/data";
+import { regions, insights, model, growth, topPriority } from "@/lib/data";
+import { scores, QUADRANTS, GRADE_COLOR } from "@/lib/score";
 import { runScenario, DEFAULTS } from "@/lib/engine";
 
 const F = insights.findings;
@@ -23,6 +24,13 @@ const out = networkOutlook(regions);
 const by2030 = (g: number) => ((1 + g / 100) ** 6 - 1) * 100;
 const fastest = Object.values(growth).sort((a, b) => b.pop_growth_pct - a.pop_growth_pct).slice(0, 3);
 const ageing = Object.values(growth).filter((g) => g.age65_share_pct > g.age65_share_10y_ago).length;
+
+// the hero / persona region: today's #1 priority
+const star = topPriority[0];
+const starScore = scores[star.id];
+const ticker = [...regions].sort((a, b) => b.pressure - a.pressure).slice(0, 18);
+
+const fmtK = (n: number) => Math.round(n).toLocaleString("en-GB");
 
 export default function Home() {
   return (
@@ -62,7 +70,67 @@ export default function Home() {
             </div>
           </Reveal>
         </div>
-        <Reveal delay={0.15}><LoopVisual /></Reveal>
+        <Reveal delay={0.15}>
+          <div className="relative h-[440px] overflow-hidden rounded-[28px] border border-line sm:h-[540px]">
+            <Image src="/img/hero.jpg" alt="A nurse checking on a colleague on a hospital ward" fill priority sizes="(min-width: 1024px) 560px, 100vw" className="object-cover object-[60%_center]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/20 to-transparent" />
+            <div className="absolute left-4 top-4 rounded-2xl border border-white/10 bg-bg/70 px-4 py-3 backdrop-blur-md sm:left-5 sm:top-5">
+              <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-muted">Scorecard</div>
+              <div className="mt-0.5 flex items-center gap-2.5">
+                <span className="font-display text-3xl font-bold" style={{ color: GRADE_COLOR[starScore.grade] }}>{starScore.grade}</span>
+                <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: `${QUADRANTS[starScore.quadrant].color}26`, color: QUADRANTS[starScore.quadrant].color }}>{QUADRANTS[starScore.quadrant].label}</span>
+              </div>
+            </div>
+            <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/10 bg-bg/75 p-4 backdrop-blur-md sm:inset-x-5 sm:bottom-5 sm:p-5">
+              <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[.18em]"><span className="text-coral">AI forecast · next quarter</span><span className="text-muted">{star.name}</span></div>
+              <div className="mt-2 grid grid-cols-3 gap-3">
+                <div><div className="font-display text-2xl font-semibold sm:text-3xl">{star.pressure}<span className="text-sm text-muted">/100</span></div><div className="text-[11px] text-muted">pressure</div></div>
+                <div><div className="font-display text-2xl font-semibold sm:text-3xl">{star.fc_wait.toFixed(1)}<span className="text-sm text-muted"> wks</span></div><div className="text-[11px] text-muted">elective wait</div></div>
+                <div><div className="font-display text-2xl font-semibold text-mint sm:text-3xl">{fmtK(starScore.wasteAtStakeT)}<span className="text-sm text-muted"> t</span></div><div className="text-[11px] text-muted">waste at stake / qtr</div></div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* TICKER */}
+      <div className="relative overflow-hidden border-y border-line bg-surface/60 py-2.5 font-mono text-[12px]">
+        <div className="ticker flex w-max gap-8 whitespace-nowrap">
+          {[...ticker, ...ticker].map((r, i) => {
+            const sc = scores[r.id];
+            return <span key={i} className="text-muted">{r.name} <b style={{ color: GRADE_COLOR[sc.grade] }}>{sc.grade}</b> · <span style={{ color: QUADRANTS[sc.quadrant].color }}>{QUADRANTS[sc.quadrant].label}</span> · {r.pressure}</span>;
+          })}
+        </div>
+      </div>
+
+      {/* PERSONA */}
+      <section className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <Reveal>
+          <div className="grid items-center gap-8 lg:grid-cols-[380px_1fr]">
+            <div className="relative h-[420px] overflow-hidden rounded-[28px] border border-line">
+              <Image src="/img/persona.jpg" alt="A health worker in green scrubs" fill sizes="(min-width: 1024px) 380px, 100vw" className="object-cover object-top" />
+              <div className="absolute inset-0 bg-gradient-to-t from-bg/80 via-transparent to-transparent" />
+              <div className="absolute bottom-4 left-4 text-[11px] text-ink/80">Illustrative user</div>
+            </div>
+            <div>
+              <div className="font-mono text-[12px] uppercase tracking-[.18em] text-mint">Meet Ana · regional care director</div>
+              <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{(star.pop_k / 1000).toFixed(1)}M people. One board meeting.<br /><span className="text-gradient">Two questions she can&apos;t answer yet.</span></h2>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">Ana runs capacity for {star.name}, the region with the highest pressure among those that keep patients longer than their peers. Every quarter her board asks the same two things, and today the answers live in separate spreadsheets.</p>
+              <div className="mt-6 overflow-hidden rounded-2xl border border-line">
+                <div className="grid grid-cols-[1fr_1fr_1.2fr] bg-mint/10 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[.14em] text-mint"><span>The question</span><span>Today</span><span>With EcoWard</span></div>
+                {[
+                  ["Where will we run out of beds next quarter?", "Last quarter's report", `A forecast: ${star.fc_wait.toFixed(1)}-week waits, pressure ${star.pressure}/100`],
+                  ["What can we stop burning?", "No waste numbers at all", `Grade ${starScore.grade}, ${fmtK(starScore.wasteAtStakeT)} t a quarter at stake, a plan with CO₂e and cost`],
+                  ["How do we cope as the population grows?", "Build more beds", `${fmtK(starScore.bedsBau2030)} new beds by 2030 under business as usual, ${fmtK(starScore.bedsEco2030)} with the plan`],
+                ].map(([q, a, b]) => (
+                  <div key={q} className="grid grid-cols-[1fr_1fr_1.2fr] gap-3 border-t border-line px-4 py-3 text-[13px]">
+                    <span className="font-medium text-ink">{q}</span><span className="text-muted">{a}</span><span className="text-mint">{b}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Reveal>
       </section>
 
       {/* IMPACT BAND */}
@@ -109,12 +177,12 @@ export default function Home() {
               </p>
               <ol className="mt-5 space-y-3">
                 {[
-                  { icon: BedDouble, t: "Prevent", d: `Close avoidable stay gaps so today's beds take the growth. ${Math.round((out.bau.extraBeds - out.eco.extraBeds) / 1000)}k fewer new beds needed by 2030, and fewer bed-days (and less waste) per patient.` },
-                  { icon: Flame, t: "Segregate", d: "Only truly hazardous waste (WHO: ~15%) goes to the incinerator, not 30%. Incineration is the most carbon-heavy route by far." },
-                  { icon: Recycle, t: "Recycle", d: `Capture half of the recyclable packaging, paper, plastics, glass and metal: ${Math.round(out.eco.recycledT / 1000)}k t a quarter recycled instead of burned.` },
+                  { img: "/img/prevent.jpg", t: "Prevent", d: `Close avoidable stay gaps so today's beds take the growth. ${Math.round((out.bau.extraBeds - out.eco.extraBeds) / 1000)}k fewer new beds needed by 2030, and fewer bed-days (and less waste) per patient.` },
+                  { img: "/img/segregate.jpg", t: "Segregate", d: "Only truly hazardous waste (WHO: ~15%) goes to the incinerator, not 30%. Incineration is the most carbon-heavy route by far." },
+                  { img: "/img/recycle.jpg", t: "Recycle", d: `Capture half of the recyclable packaging, paper, plastics, glass and metal: ${Math.round(out.eco.recycledT / 1000)}k t a quarter recycled instead of burned.` },
                 ].map((x, i) => (
                   <li key={x.t} className="flex gap-3">
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-mint/12 text-mint"><x.icon size={17} /></div>
+                    <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl border border-line"><Image src={x.img} alt="" fill sizes="80px" className="object-cover" /></div>
                     <div><div className="text-sm font-semibold">{i + 1} · {x.t}</div><p className="text-[13px] leading-relaxed text-muted">{x.d}</p></div>
                   </li>
                 ))}
@@ -159,8 +227,14 @@ export default function Home() {
       {/* PROBLEM */}
       <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
         <Reveal>
-          <h2 className="max-w-2xl font-display text-3xl font-semibold tracking-tight sm:text-4xl">The pandemic is over. The pressure isn't.</h2>
-          <p className="mt-3 max-w-2xl text-muted">What the organisers' 32-country scenario shows — and why capacity and waste have to be planned together.</p>
+          <div className="relative flex min-h-[300px] items-end overflow-hidden rounded-[28px] border border-line p-6 sm:min-h-[360px] sm:p-10">
+            <Image src="/img/overflow.jpg" alt="Rows of patient beds filling an overflow ward" fill sizes="(min-width: 1280px) 1232px, 100vw" className="object-cover grayscale" />
+            <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/70 to-bg/10" />
+            <div className="relative">
+              <h2 className="max-w-2xl font-display text-3xl font-semibold tracking-tight sm:text-5xl">The pandemic is over. The pressure isn&apos;t.</h2>
+              <p className="mt-3 max-w-2xl text-ink/80">What the organisers&apos; 32-country data shows, and why capacity and waste have to be planned together.</p>
+            </div>
+          </div>
         </Reveal>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
@@ -241,7 +315,7 @@ export default function Home() {
           <div><h3 className="font-display text-2xl font-semibold">See it on a real region.</h3><p className="text-sm text-muted">Pick any of 212 regions, read its forecast, and build a waste plan in under a minute.</p></div>
           <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-xl bg-mint px-5 py-3 font-semibold text-bg">Launch EcoWard <ArrowRight size={18} /></Link>
         </div>
-        <Footnote extra="External data: World Bank WDI, WHO health-care waste fact sheet, Rizan et al. 2021, NHS disposal prices, US EPA. See Data & sources." />
+        <Footnote extra="External data: World Bank WDI, WHO health-care waste fact sheet, Rizan et al. 2021, NHS disposal prices, US EPA. See Data & sources. Photos: Unsplash (Unsplash License); the persona is illustrative." />
       </section>
     </main>
   );

@@ -36,6 +36,14 @@ So instead of building a dashboard that only looks backwards, I wanted a tool th
 
 It follows the waste hierarchy: **prevent** (shorter avoidable stays), **segregate** (only truly hazardous waste is incinerated), **recycle** (packaging, cardboard, paper, clean rigid plastics, glass and metal).
 
+**3c. Score every region.** The Scorecards tab gives each of the 212 regions a grade from A to F for how efficiently it turns bed-days into care. The grade compares its average stay with income-group peers, with a safety guardrail: a region drops a grade if its 30-day readmissions are more than 2 points above peers, so fast discharges that send patients back don't score well. Each region also lands in one of four boxes:
+- **Act now** (34): high pressure and longer stays than peers. One action fixes both.
+- **Fix capacity** (24): high pressure, but stays are already efficient, so look at staffing.
+- **Green quick win** (68): low pressure, longer stays. The easiest place to cut waste.
+- **Monitor** (86): low pressure, efficient stays.
+
+I deliberately didn't grade recycling. The dataset has no measured recycling, so a recycling score would only repeat my own assumptions. Recycling is shown as a *potential* instead, and a waste-audit feed is on the roadmap.
+
 **4. Act.** One click generates a board action brief. If an xAI key is configured it's written by Grok, using only EcoWard's numbers. Otherwise it falls back to a data-driven template.
 
 **5. Ask.** "Ask EcoWard" is a chat assistant on every page (Grok 4.7). It answers questions like *"which 3 regions should we act on first?"* using only EcoWard's fact base (findings, forecasts, scenario results, sourced factors), and it says which numbers are observed, forecast or assumed.
