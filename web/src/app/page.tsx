@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Activity, Clock4, Users, BedDouble, Brain, Search, Recycle, FileCheck2, ShieldCheck, Database } from "lucide-react";
+import { ArrowRight, Activity, Clock4, Users, BedDouble, Brain, Search, Recycle, FileCheck2, ShieldCheck, Database, TrendingUp, Flame } from "lucide-react";
+import { networkOutlook, CompareRows, horizonNote } from "@/components/Outlook";
 import LoopVisual from "@/components/LoopVisual";
 import { Counter, Reveal, Footnote } from "@/components/ui";
-import { regions, insights, model } from "@/lib/data";
+import { regions, insights, model, growth } from "@/lib/data";
 import { runScenario, DEFAULTS } from "@/lib/engine";
 
 const F = insights.findings;
@@ -16,6 +17,12 @@ const agg = gapRegions.reduce((s, r) => {
   return { bedDays: s.bedDays + o.released, patients: s.patients + o.extraPatients, haz: s.haz + o.movedOutHaz / 1000, rec: s.rec + o.recycled / 1000,
     co2: s.co2 + o.co2Saved / 1000, usd: s.usd + o.costSaved };
 }, { bedDays: 0, patients: 0, haz: 0, rec: 0, co2: 0, usd: 0 });
+
+// 2030: every region, World Bank population trend, business as usual vs the EcoWard plan
+const out = networkOutlook(regions);
+const by2030 = (g: number) => ((1 + g / 100) ** 6 - 1) * 100;
+const fastest = Object.values(growth).sort((a, b) => b.pop_growth_pct - a.pop_growth_pct).slice(0, 3);
+const ageing = Object.values(growth).filter((g) => g.age65_share_pct > g.age65_share_10y_ago).length;
 
 export default function Home() {
   return (
@@ -87,17 +94,60 @@ export default function Home() {
         </Reveal>
       </section>
 
+
+      {/* GROWTH + WASTE HIERARCHY */}
+      <section className="relative mx-auto max-w-7xl px-4 pt-16 sm:px-6">
+        <Reveal>
+          <div className="card grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_1.1fr]">
+            <div>
+              <div className="pill tag-ai mb-3">2030 outlook · World Bank population data</div>
+              <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">More patients every year. <span className="text-gradient">Less waste anyway.</span></h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted">
+                At their current growth rates, these 32 populations add <b className="text-ink">{(((out.patients2030 - out.patientsToday) / 1e6)).toFixed(1)}M patients a quarter</b> by 2030.
+                Growth is fastest in {fastest.map((g, i) => <span key={g.country}>{i ? (i === fastest.length - 1 ? " and " : ", ") : ""}{g.country} (+{by2030(g.pop_growth_pct).toFixed(0)}%)</span>)}, and {ageing} of 32 countries are ageing.
+                Business as usual meets that with new beds and more burning. EcoWard follows the waste hierarchy instead:
+              </p>
+              <ol className="mt-5 space-y-3">
+                {[
+                  { icon: BedDouble, t: "Prevent", d: `Close avoidable stay gaps so today's beds take the growth. ${Math.round((out.bau.extraBeds - out.eco.extraBeds) / 1000)}k fewer new beds needed by 2030, and fewer bed-days (and less waste) per patient.` },
+                  { icon: Flame, t: "Segregate", d: "Only truly hazardous waste (WHO: ~15%) goes to the incinerator, not 30%. Incineration is the most carbon-heavy route by far." },
+                  { icon: Recycle, t: "Recycle", d: `Capture half of the recyclable packaging, paper, plastics, glass and metal: ${Math.round(out.eco.recycledT / 1000)}k t a quarter recycled instead of burned.` },
+                ].map((x, i) => (
+                  <li key={x.t} className="flex gap-3">
+                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-mint/12 text-mint"><x.icon size={17} /></div>
+                    <div><div className="text-sm font-semibold">{i + 1} · {x.t}</div><p className="text-[13px] leading-relaxed text-muted">{x.d}</p></div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="flex flex-col justify-center">
+              <div className="mb-4 flex items-center gap-2 text-sm font-semibold"><TrendingUp size={16} className="text-sky" />All 212 regions in 2030, per quarter</div>
+              <CompareRows rows={[
+                { label: "New beds needed by 2030", bau: out.bau.extraBeds, eco: out.eco.extraBeds, unit: "" },
+                { label: "Waste incinerated (t)", bau: out.bau.incineratedT, eco: out.eco.incineratedT, unit: " t", today: out.todayIncineratedT },
+                { label: "Waste recycled (t)", bau: out.bau.recycledT, eco: out.eco.recycledT, unit: " t" },
+              ]} />
+              <div className="mt-5 rounded-2xl bg-mint/10 p-4 text-sm">
+                <b className="font-display text-2xl text-mint">{Math.round((1 - out.eco.incineratedT / out.todayIncineratedT) * 100)}% less</b>
+                <span className="text-muted"> waste incinerated than today, while treating {(((out.patients2030 - out.patientsToday) / 1e6)).toFixed(1)}M more patients a quarter.</span>
+              </div>
+            </div>
+          </div>
+          <Footnote extra={horizonNote()} />
+        </Reveal>
+      </section>
+
       {/* DATA FOUNDATION */}
       <section className="relative mx-auto max-w-7xl px-4 pt-16 sm:px-6">
         <Reveal>
           <Link href="/data" className="card group grid gap-5 p-6 transition hover:border-mint/40 sm:p-7 lg:grid-cols-[1.2fr_1fr_1fr_1fr] lg:items-center">
             <div>
               <div className="flex items-center gap-2 text-sm font-semibold text-mint"><Database size={16} />Built on their data + the real world</div>
-              <p className="mt-2 text-[13px] leading-relaxed text-muted">All 5 organiser tables drive the forecasts. Six external sources add what the dataset can&apos;t: waste, carbon and cost. <span className="text-ink group-hover:text-mint">See every source →</span></p>
+              <p className="mt-2 text-[13px] leading-relaxed text-muted">All 5 organiser tables drive the forecasts. Seven external sources add what the dataset can&apos;t: population growth, waste, carbon and cost. <span className="text-ink group-hover:text-mint">See every source →</span></p>
             </div>
             {[
               [<Counter key="a" to={7696} />, "organiser rows: 212 regions × 28 quarters + staff surveys"],
-              [<Counter key="b" to={1520} />, "World Bank observations pulled for the same 32 countries"],
+              [<Counter key="b" to={2480} />, "World Bank observations pulled for the same 32 countries"],
               [<>r = <Counter key="c" to={0.99} decimals={2} /></>, "match between the scenario and World Bank beds and spending"],
             ].map(([n, t], i) => (
               <div key={i} className="border-line lg:border-l lg:pl-6"><div className="font-display text-3xl font-semibold">{n}</div><div className="mt-1 text-xs leading-snug text-muted">{t}</div></div>

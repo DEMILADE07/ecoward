@@ -28,6 +28,14 @@ So instead of building a dashboard that only looks backwards, I wanted a tool th
 - **Prevent:** close part of the length-of-stay gap to peers → bed-days freed → backlog patients treated without new beds (or waste avoided if capacity isn't reused).
 - **Segregate & recycle:** get hazardous waste down to the WHO ~15% benchmark and recycle what's left. Recycling is applied only to the waste remaining *after* prevention, so nothing is counted twice.
 
+**3b. Look ahead to 2030.** Populations keep growing, so the real question is how to treat more people without more waste. EcoWard takes each country's real population growth from the World Bank and carries it to 2030. It compares business as usual (today's stays, 30% of waste burned as hazardous, no recycling) with the EcoWard plan. Across all 212 regions, per quarter in 2030:
+- **3.6M more patients** a quarter to treat
+- **~101k fewer new beds** needed (299k under business as usual → 198k)
+- **51% less waste incinerated than today**, even with the extra patients
+- **257k t recycled** instead of burned, up from zero (about 11% of all waste)
+
+It follows the waste hierarchy: **prevent** (shorter avoidable stays), **segregate** (only truly hazardous waste is incinerated), **recycle** (packaging, cardboard, paper, clean rigid plastics, glass and metal).
+
 **4. Act.** One click generates a board action brief. If an xAI key is configured it's written by Grok, using only EcoWard's numbers. Otherwise it falls back to a data-driven template.
 
 **5. Ask.** "Ask EcoWard" is a chat assistant on every page (Grok 4.7). It answers questions like *"which 3 regions should we act on first?"* using only EcoWard's fact base (findings, forecasts, scenario results, sourced factors), and it says which numbers are observed, forecast or assumed.
@@ -41,6 +49,7 @@ The organisers' dataset covers hospital performance but has nothing on waste, ca
 | Source | What it gives us | Used for |
 |---|---|---|
 | **World Bank WDI API** ([`src/external/world_bank.py`](src/external/world_bank.py)) | 1,520 real observations for the same 32 countries: beds, health spend, doctors, nurses | Reality-checking the synthetic data |
+| **World Bank WDI API**: population | 960 observations: annual population growth and the 65+ share | The 2030 growing-population outlook |
 | WHO health-care waste fact sheet | 0.5 / 0.2 kg hazardous waste per bed-day (high / low income), ~15% of waste is truly hazardous | Waste generation + the segregation target |
 | Rizan et al. 2021, *J. Cleaner Production* | 1,074 / 172 / 21 kg CO₂e per tonne for incineration / energy-from-waste / recycling | Carbon impact |
 | NHS Digital disposal prices | £189 / £129 / £100 per tonne | Cost impact |
@@ -81,6 +90,7 @@ Full numbers are in [`reports/findings.md`](reports/findings.md).
 
 - The dataset is **synthetic** (simulated by the organisers). Everything here is a finding *within that scenario*, not a claim about real countries.
 - The data has no inventory, expiry, procurement, energy or waste fields. The waste side uses published external benchmarks. The CO₂e and cost factors come from UK studies and are applied to every country, and WHO doesn't publish middle-income waste rates, so those are interpolated.
+- The 2030 outlook holds each country's 2020–24 population growth flat and assumes demand grows with population. Ageing would add demand on top, so the outlook is conservative.
 - General bed occupancy isn't in the data (only ICU), so it's a slider in the planner.
 - The forecast drivers show what the model relied on, not proven causes.
 

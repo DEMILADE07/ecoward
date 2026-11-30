@@ -1,7 +1,8 @@
 // "Ask EcoWard": a Grok analyst that answers questions using only EcoWard's own numbers.
 // The whole fact base (findings, forecasts, scenario results, factors, reality check) is built
 // here on the server from the same JSON the app uses, and the answer is streamed back as text.
-import { regions, countries, insights, model, factors, reality, topPriority } from "@/lib/data";
+import { regions, countries, insights, model, factors, reality, topPriority, growth } from "@/lib/data";
+import { networkOutlook } from "@/components/Outlook";
 import { runScenario, DEFAULTS } from "@/lib/engine";
 
 const MODEL = process.env.XAI_MODEL || "grok-4.7";
@@ -28,6 +29,9 @@ function factBase() {
     return `${r.name}: pressure ${r.pressure}, stay ${r.los}d vs peer ${r.peer_los}d → ${Math.round(o.released)} bed-days, ${Math.round(o.extraPatients)} extra patients, ${r1(o.movedOutHaz / 1000)} t out of incineration, ${r1(o.recycled / 1000)} t recycled, ${Math.round(o.co2Saved / 1000)} t CO2e, $${Math.round(o.costSaved)} disposal cost per quarter`;
   }).join("\n");
   const ev = model.eval.targets;
+  const ol = networkOutlook(regions);
+  const growthCsv = ["country,pop_growth_pct_per_yr_2020_24,age65_share_pct_now,age65_share_10y_ago",
+    ...Object.values(growth).map((g) => [g.country, g.pop_growth_pct, g.age65_share_pct, g.age65_share_10y_ago].join(","))].join("\n");
 
   return `ABOUT: EcoWard is an AI planning tool for health authorities (10Alytics Hackathon 2026, Health track, SDG 12). Dataset: organisers' SYNTHETIC panel of 212 regions in 32 countries, quarterly 2018–2024. Forecasts are for 2025 Q1.
 
@@ -49,6 +53,11 @@ REALITY CHECK vs World Bank (real data, same 32 countries): ${Object.entries(rea
 
 SCENARIO METHOD (assumptions, not predictions): bed-days = beds × 75% occupancy × 91; waste = bed-days × WHO hazardous kg/bed-day ÷ 0.15. Cut stay 0.5 d (capped at peer median), freed beds treat backlog patients; hazardous share 30% → 15% (WHO); recycle 50% of the recyclable 25% of general waste. CO2e: incineration 1.074, energy-from-waste 0.172, recycling 0.021 kg/kg (Rizan et al. 2021). Cost: NHS £189/£129/£100 per t, USD at 1.27.
 NETWORK TOTAL per quarter (102 over-staying regions): ${Math.round(tot.bed_days)} bed-days, ${Math.round(tot.patients)} extra patients, ${Math.round(tot.t_out_of_incineration)} t out of incineration, ${Math.round(tot.t_recycled)} t recycled, ${Math.round(tot.t_co2e)} t CO2e, $${Math.round(tot.usd)} disposal cost.
+2030 OUTLOOK (all 212 regions; World Bank population growth 2020–24 average held flat to 2030; demand assumed to grow with population; ageing not modelled so conservative). Per quarter in 2030: patients ${Math.round(ol.patientsToday)} today → ${Math.round(ol.patients2030)}. Business as usual (today's stays, 30% hazardous, no recycling): ${Math.round(ol.bau.extraBeds)} new beds needed, ${Math.round(ol.bau.incineratedT)} t incinerated, 0 t recycled, ${ol.bau.kgPerPatient.toFixed(1)} kg waste/patient. EcoWard path (same plan as above): ${Math.round(ol.eco.extraBeds)} new beds, ${Math.round(ol.eco.incineratedT)} t incinerated (today ${Math.round(ol.todayIncineratedT)} t), ${Math.round(ol.eco.recycledT)} t recycled, ${ol.eco.kgPerPatient.toFixed(1)} kg/patient.
+HOW ECOWARD REDUCES WASTE (waste hierarchy): 1 Prevent: shorter avoidable stays mean fewer bed-days and less waste per patient, and freed beds absorb population growth. 2 Segregate: only truly hazardous waste (~15%, WHO) to incineration. 3 Recycle: capture recyclable general waste (packaging, cardboard, paper, clean rigid plastics, glass, metal; audits find 14–43% recyclable, we use 25%, capture 50%).
+POPULATION BY COUNTRY (World Bank):
+${growthCsv}
+
 TOP PRIORITY REGIONS (scenario per quarter):
 ${top}
 

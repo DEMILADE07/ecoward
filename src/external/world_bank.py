@@ -22,11 +22,18 @@ INDICATORS = {
     "SH.MED.PHYS.ZS": ("doctors_per_1000", "doctors_per_1000_survey_year"),
     "SH.MED.NUMW.P3": ("nurses_per_1000", "nurses_per_1000_survey_year"),
 }
+# not in the organiser data at all: how fast each population is growing and ageing
+GROWTH = {
+    "SP.POP.GROW": "pop_growth_pct",
+    "SP.POP.65UP.TO.ZS": "age65_share_pct",
+}
+GROWTH_OUT = ROOT / "reports/growth.json"
 
 
 def pull(iso3s):
     rows = []
-    for code, (name, _) in INDICATORS.items():
+    codes = {c: n for c, (n, _) in INDICATORS.items()} | GROWTH
+    for code, name in codes.items():
         url = (f"https://api.worldbank.org/v2/country/{';'.join(iso3s)}/indicator/{code}"
                f"?format=json&per_page=5000&date=2010:2024")
         with urllib.request.urlopen(url, timeout=60) as r:
@@ -78,6 +85,22 @@ def main():
     out["countries"] = [{"iso3": k, "country": names[k], **v} for k, v in sorted(per_country.items())]
     OUT.write_text(json.dumps(out, indent=1))
     print(f"-> {OUT.relative_to(ROOT)}")
+
+    # growth: average annual population growth over the last 5 years (2020-2024 where available)
+    # and the 65+ share now vs ten years earlier
+    gr = {}
+    for iso in country.iso3:
+        g = wb[(wb.iso3 == iso) & (wb.measure == "pop_growth_pct") & (wb.year >= 2020)]
+        a = wb[(wb.iso3 == iso) & (wb.measure == "age65_share_pct")].set_index("year").value
+        if g.empty or a.empty:
+            continue
+        last = int(a.index.max())
+        gr[iso] = {"country": names[iso], "pop_growth_pct": round(float(g.value.mean()), 2),
+                   "growth_years": f"{int(g.year.min())}-{int(g.year.max())}",
+                   "age65_share_pct": round(float(a[last]), 1), "age65_year": last,
+                   "age65_share_10y_ago": round(float(a.get(last - 10, a.iloc[0])), 1)}
+    GROWTH_OUT.write_text(json.dumps(gr, indent=1))
+    print(f"growth for {len(gr)} countries -> {GROWTH_OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

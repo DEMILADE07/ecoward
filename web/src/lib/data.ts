@@ -6,6 +6,7 @@ import insightsJson from "@/data/insights.json";
 import modelJson from "@/data/model.json";
 import factorsJson from "@/data/factors.json";
 import realityJson from "@/data/reality.json";
+import growthJson from "@/data/growth.json";
 
 export type Region = {
   id: number; code: string; name: string; country: string; iso3: string; income: string; who: string;
@@ -32,6 +33,8 @@ export const insights = insightsJson as any; // eslint-disable-line @typescript-
 export const model = modelJson as any; // eslint-disable-line @typescript-eslint/no-explicit-any
 export const factors = factorsJson as unknown as Factor[];
 export const reality = realityJson as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+export type Growth = { country: string; pop_growth_pct: number; growth_years: string; age65_share_pct: number; age65_year: number; age65_share_10y_ago: number };
+export const growth = growthJson as Record<string, Growth>;
 
 export const regionById = (id: number) => regions.find((r) => r.id === id)!;
 export const topPriority = [...regions].filter((r) => r.los_gap > 0).sort((a, b) => b.pressure - a.pressure);

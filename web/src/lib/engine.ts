@@ -63,3 +63,31 @@ export function runScenario(beds: number, los: number, income: string, peerLos: 
     usedFactors: { hz, ideal, recShare },
   };
 }
+
+// ---------- 2030 outlook: a growing population on today's beds ----------
+// Demand grows with population (World Bank 2020–24 average growth, held flat to 2030).
+// Business as usual keeps today's stay length, segregation and zero recycling, so every
+// extra patient needs more beds and adds incinerated waste. The EcoWard path applies the
+// same plan as the planner. Ageing would add demand on top; it's shown, not modelled.
+export const HORIZON_YEARS = 6; // 2024 → 2030
+
+export function outlook2030(beds: number, los: number, income: string, peerLos: number, growthPct: number, a: Assumptions) {
+  const s = runScenario(beds, los, income, peerLos, a);
+  const recShare = f("recyclable_share_of_general");
+  const D = (1 + growthPct / 100) ** HORIZON_YEARS;
+  const patients = s.admissions * D;                 // per quarter in 2030
+  const bedsFor = (stay: number) => (patients * stay) / (a.occupancy * DAYS);
+  const kgPer = (stay: number) => s.kgPerBedDay * stay; // waste follows bed-days
+  const bauWaste = patients * kgPer(los), ecoWaste = patients * kgPer(s.newLos);
+  const ecoRecycled = ecoWaste * (1 - a.targetHaz) * recShare * a.capture;
+  return {
+    demandFactor: D,
+    patientsToday: s.admissions, patients2030: patients,
+    bau: { bedsNeeded: bedsFor(los), extraBeds: Math.max(bedsFor(los) - beds, 0), wasteT: bauWaste / 1000,
+      incineratedT: (bauWaste * a.currentHaz) / 1000, recycledT: 0, kgPerPatient: kgPer(los) },
+    eco: { bedsNeeded: bedsFor(s.newLos), extraBeds: Math.max(bedsFor(s.newLos) - beds, 0), wasteT: ecoWaste / 1000,
+      incineratedT: (ecoWaste * a.targetHaz) / 1000, recycledT: ecoRecycled / 1000, kgPerPatient: kgPer(s.newLos),
+      recyclingRate: ecoRecycled / ecoWaste },
+    todayIncineratedT: (s.waste0 * a.currentHaz) / 1000,
+  };
+}

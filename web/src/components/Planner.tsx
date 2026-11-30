@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, LabelList } from "recharts";
-import { Sparkles, Download, Copy, Check, Info, Leaf, Coins } from "lucide-react";
+import { Sparkles, Download, Copy, Check, Info, Leaf, Coins, TrendingUp } from "lucide-react";
+import { regionOutlook, CompareRows, horizonNote } from "./Outlook";
 import { ChartTip, Footnote, Kpi, Tag } from "./ui";
 import { runScenario, DEFAULTS, type Assumptions } from "@/lib/engine";
-import { drivers, factors, fmt, FOOTER, type Region } from "@/lib/data";
+import { drivers, factors, fmt, growth, FOOTER, type Region } from "@/lib/data";
 
 function Slider({ label, value, min, max, step, onChange, fmtV, hint }:
   { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; fmtV: (v: number) => string; hint?: string }) {
@@ -24,6 +25,10 @@ export default function Planner({ r }: { r: Region }) {
   useEffect(() => setA((p) => ({ ...p, losReduction: Math.min(0.5, Math.max(r.los_gap, 0)) })), [r.id, r.los_gap]);
   const set = (k: keyof Assumptions) => (v: number | boolean) => setA((p) => ({ ...p, [k]: v }));
   const o = useMemo(() => runScenario(r.beds, r.los, r.income, r.peer_los, a), [r, a]);
+  const g = growth[r.iso3];
+  const ol = useMemo(() => regionOutlook(r, a), [r, a]);
+  const afterT = o.streams.after.hazardous + o.streams.after.general + o.streams.after.recycled;
+  const recRate = afterT > 0 ? o.streams.after.recycled / afterT : 0;
 
   const chart = [
     { name: "Today", Hazardous: o.streams.before.hazardous, General: o.streams.before.general, Recycled: o.streams.before.recycled },
@@ -46,9 +51,10 @@ ${r.los_gap > 0
     ? `• Prevent: review discharge pathways to cut avoidable stay by ${a.losReduction.toFixed(1)} d → ${fmt(o.released)} bed-days released, ${a.reuse ? `≈${fmt(o.extraPatients)} extra patients treated from the backlog without new beds` : `≈${fmt(o.avoided / 1000, 1)} t waste avoided`}.`
     : "• Prevent: stays already at/below peers — no LOS action indicated; focus on waste streams."}
 • Segregate: bring hazardous share from ${pct(a.currentHaz)} to ${pct(a.targetHaz)} (WHO benchmark) → ${fmt(o.movedOutHaz / 1000, 1)} t moved out of incineration.
-• Recycle: capture ${pct(a.capture)} of recyclable general waste → ${fmt(o.recycled / 1000, 1)} t recycled.
+• Recycle: capture ${pct(a.capture)} of recyclable general waste → ${fmt(o.recycled / 1000, 1)} t recycled (${pct(recRate)} recycling rate). Start with packaging, cardboard, paper and clean rigid plastics.
 • Waste per patient: ${o.perPatientBefore.toFixed(1)} → ${o.perPatientAfter.toFixed(1)} kg.
 • Impact: ≈${fmt(o.co2Saved / 1000)} t CO₂e and ≈$${fmt(o.costSaved)} disposal cost saved per quarter (Rizan 2021 factors, NHS prices).
+• 2030: population ${g ? `${g.pop_growth_pct > 0 ? "+" : ""}${g.pop_growth_pct}%/yr (World Bank)` : "trend unknown"} → ${fmt(ol.patients2030 - ol.patientsToday)} more patients/qtr. Business as usual needs ${fmt(ol.bau.extraBeds)} new beds; this plan needs ${fmt(ol.eco.extraBeds)}, and incinerates ${fmt(ol.eco.incineratedT, 0)} t/qtr vs ${fmt(ol.todayIncineratedT, 0)} t today.
 
 4. GUARDRAILS & WHAT TO VALIDATE LOCALLY
 • Track 30-day readmissions monthly; halt LOS actions if they rise.
@@ -83,8 +89,11 @@ ${FOOTER}`;
         hazardous_share_now: a.currentHaz, hazardous_share_target: a.targetHaz, recycling_capture: a.capture },
       scenario_results_per_quarter: { bed_days_released: Math.round(o.released), extra_patients_if_reused: Math.round(o.extraPatients),
         waste_avoided_tonnes_if_not_reused: +(o.avoided / 1000).toFixed(1), tonnes_moved_out_of_incineration: +(o.movedOutHaz / 1000).toFixed(1),
-        tonnes_recycled: +(o.recycled / 1000).toFixed(1), co2e_tonnes_avoided: Math.round(o.co2Saved / 1000), disposal_cost_saved_usd: Math.round(o.costSaved), waste_kg_per_patient_before: +o.perPatientBefore.toFixed(1), waste_kg_per_patient_after: +o.perPatientAfter.toFixed(1) },
+        tonnes_recycled: +(o.recycled / 1000).toFixed(1), recycling_rate_pct: Math.round(recRate * 100), co2e_tonnes_avoided: Math.round(o.co2Saved / 1000), disposal_cost_saved_usd: Math.round(o.costSaved), waste_kg_per_patient_before: +o.perPatientBefore.toFixed(1), waste_kg_per_patient_after: +o.perPatientAfter.toFixed(1) },
       los_lever_indicated: r.los_gap > 0,
+      outlook_2030_world_bank_population: { pop_growth_pct_per_year: g?.pop_growth_pct, age65_share_pct: g?.age65_share_pct, extra_patients_per_quarter: Math.round(ol.patients2030 - ol.patientsToday),
+        new_beds_needed_business_as_usual: Math.round(ol.bau.extraBeds), new_beds_needed_ecoward: Math.round(ol.eco.extraBeds),
+        incinerated_t_per_qtr_today: Math.round(ol.todayIncineratedT), incinerated_t_business_as_usual: Math.round(ol.bau.incineratedT), incinerated_t_ecoward: Math.round(ol.eco.incineratedT), recycled_t_ecoward: Math.round(ol.eco.recycledT) },
     };
     let t = brief, src: "grok" | "template" = "template";
     try {
@@ -121,21 +130,32 @@ ${FOOTER}`;
           </div>
           <div className="border-t border-line pt-5">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><span className="grid h-6 w-6 place-items-center rounded-md bg-mint/15 text-xs text-mint">B</span>Segregate & recycle</div>
+            <p className="-mt-1 mb-3 text-[12px] leading-relaxed text-muted">The waste hierarchy: first <b className="text-ink">prevent</b> it (A), then send only truly hazardous waste to the incinerator, then <b className="text-ink">recycle</b> the rest instead of burning it.</p>
             <div className="space-y-4">
               <Slider label="Waste currently sent as hazardous" value={a.currentHaz} min={0.15} max={0.6} step={0.01} onChange={set("currentHaz")} fmtV={pct} hint="WHO: only ~15% is truly hazardous" />
-              <Slider label="Recycling capture rate" value={a.capture} min={0} max={1} step={0.05} onChange={set("capture")} fmtV={pct} />
+              <Slider label="Recycling capture rate" value={a.capture} min={0} max={1} step={0.05} onChange={set("capture")} fmtV={pct} hint="Share of the recyclable 25% of general waste actually captured" />
+            </div>
+            <div className="mt-4 rounded-xl bg-white/[.03] p-3 text-[12px]">
+              <div className="mb-1.5 font-medium text-ink">Recycle first: what hospital audits find in general waste</div>
+              <ul className="space-y-1 text-muted">
+                <li>• Packaging and cardboard from supplies and theatre kits</li>
+                <li>• Paper, plus clean rigid plastics (bottles, trays, wrap)</li>
+                <li>• Glass and metal, kept separate at the ward</li>
+                <li>• Clinical bins only where waste is truly infectious</li>
+              </ul>
+              <div className="mt-1.5 text-[11px] text-faint">Audits (McCabe 2024, McGain 2009) found 14–43% of general waste recyclable. EcoWard uses 25%.</div>
             </div>
           </div>
         </div>
 
         <div className="space-y-5">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Kpi label="Bed-days released / qtr" value={fmt(o.released)} tone="mint" />
+            <Kpi label="1 Prevent · bed-days freed / qtr" value={fmt(o.released)} tone="mint" />
             {a.reuse
               ? <Kpi label="Extra patients treated" value={fmt(o.extraPatients)} sub="from the elective backlog" tone="mint" />
               : <Kpi label="Waste avoided" value={`${fmt(o.avoided / 1000, 1)} t`} sub="capacity not reused" tone="mint" />}
-            <Kpi label="Out of incineration" value={`${fmt(o.movedOutHaz / 1000, 1)} t`} sub="better segregation" tone="mint" />
-            <Kpi label="Recycled instead of burned" value={`${fmt(o.recycled / 1000, 1)} t`} sub="eligible general waste" tone="mint" />
+            <Kpi label="2 Segregate · out of incineration" value={`${fmt(o.movedOutHaz / 1000, 1)} t`} sub={`hazardous share ${pct(a.currentHaz)} → ${pct(a.targetHaz)}`} tone="mint" />
+            <Kpi label="3 Recycle · instead of burned" value={`${fmt(o.recycled / 1000, 1)} t`} sub={`recycling rate 0% → ${pct(recRate)}`} tone="mint" />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="card flex items-center gap-4 p-4">
@@ -175,6 +195,24 @@ ${FOOTER}`;
             </div>
             <p className="text-[12px] text-muted">Waste per patient: <b className="text-ink">{o.perPatientBefore.toFixed(1)} kg → {o.perPatientAfter.toFixed(1)} kg</b>. Recycling applies only to waste left after prevention — nothing is counted twice.</p>
             <Footnote extra="CO₂e: Rizan et al. 2021 (J Cleaner Production) per-stream factors. Cost: NHS disposal prices, shown in USD. Both are UK benchmarks applied internationally." />
+          </div>
+          <div className="card p-5">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <h3 className="flex items-center gap-2 font-display text-lg font-semibold"><TrendingUp size={18} className="shrink-0 text-sky" />2030: a growing population on today&apos;s beds</h3>
+                <p className="mt-1 text-[12.5px] text-muted">{g ? <>{r.country}&apos;s population is {g.pop_growth_pct >= 0 ? "growing" : "shrinking"} <b className="text-ink">{Math.abs(g.pop_growth_pct)}% a year</b>, and the 65+ share went from {g.age65_share_10y_ago}% to {g.age65_share_pct}% in ten years.</> : "No World Bank growth figure for this country."} That&apos;s <b className="text-ink">{ol.patients2030 >= ol.patientsToday ? "+" : "−"}{fmt(Math.abs(ol.patients2030 - ol.patientsToday))} patients a quarter</b> by 2030.</p>
+              </div>
+              <span className="pill tag-ass shrink-0">World Bank trend · scenario</span>
+            </div>
+            <div className="mt-4">
+              <CompareRows rows={[
+                { label: "New beds needed by 2030", bau: ol.bau.extraBeds, eco: ol.eco.extraBeds, unit: "" },
+                { label: "Waste incinerated (t / quarter)", bau: ol.bau.incineratedT, eco: ol.eco.incineratedT, unit: " t", today: ol.todayIncineratedT },
+                { label: "Recycled (t / quarter)", bau: ol.bau.recycledT, eco: ol.eco.recycledT, unit: " t" },
+              ]} />
+            </div>
+            <p className="mt-3 text-[12px] text-muted">Waste per patient: <b className="text-ink">{ol.bau.kgPerPatient.toFixed(1)} kg</b> business as usual vs <b className="text-ink">{ol.eco.kgPerPatient.toFixed(1)} kg</b> on the EcoWard path, with only {pct(a.targetHaz)} of it burned instead of {pct(a.currentHaz)}.</p>
+            <Footnote extra={horizonNote()} />
           </div>
         </div>
       </div>

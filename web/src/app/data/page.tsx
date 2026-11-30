@@ -22,7 +22,8 @@ const ORG = [
   ["date", "28 rows", "Quarters 2018–2024 with pandemic phase"],
 ];
 const EXT = [
-  ["World Bank WDI API", "1,520 observations", "Real beds, health spend, doctors and nurses for all 32 countries. Used to validate the scenario."],
+  ["World Bank WDI: health system", "1,520 observations", "Real beds, health spend, doctors and nurses for all 32 countries. Used to validate the scenario."],
+  ["World Bank WDI: population", "960 observations", "Population growth and the 65+ share per country. Drives the 2030 outlook."],
   ["WHO health-care waste fact sheet", "3 factors", "Hazardous kg per bed-day by income group; the 15% hazardous benchmark"],
   ["Rizan et al. 2021, J. Cleaner Production", "3 factors", "kg CO₂e per tonne for incineration, energy-from-waste and recycling"],
   ["NHS Digital disposal prices", "3 factors", "£ per tonne by waste route"],
@@ -97,12 +98,13 @@ export default function DataPage() {
               <li><b className="text-ink">2 · Answer the brief</b>: every question, with a measured number.</li>
               <li><b className="text-ink">3 · Forecast & explain</b>: LightGBM per region, back-tested on 2023–24, explained with TreeSHAP.</li>
               <li><b className="text-ink">4 · Plan</b>: bed-days → waste → CO₂e and cost, using the external factors.</li>
+              <li><b className="text-ink">5 · Look ahead</b>: World Bank population growth carried to 2030, business as usual vs the EcoWard plan.</li>
             </ol>
             <Link href="/dashboard" className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-medium text-mint">See it in the dashboard <ArrowRight size={14} /></Link>
           </div>
           <div className="hidden items-center text-faint lg:flex"><ArrowRight className="rotate-180" /></div>
           <div className="card p-5">
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><Globe2 size={16} className="text-sky" />External data <span className="pill tag-ai ml-auto">6 sources</span></div>
+            <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><Globe2 size={16} className="text-sky" />External data <span className="pill tag-ai ml-auto">7 sources</span></div>
             <ul className="space-y-2.5 text-[12.5px]">
               {EXT.map(([n, c, d]) => <li key={n}><div className="flex justify-between gap-2"><span className="text-ink">{n}</span><span className="shrink-0 text-faint">{c}</span></div><div className="text-muted">{d}</div></li>)}
             </ul>
