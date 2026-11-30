@@ -225,7 +225,7 @@ export default function Home() {
                     </div>
                   ))}
                 </div>
-                <Link href="/dashboard?tab=model" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-mint hover:underline">See how the model was built and tested <ArrowRight size={16} /></Link>
+                <div className="mt-5 flex flex-wrap items-center gap-4"><Link href="/forecast" className="inline-flex items-center gap-2 rounded-xl bg-mint px-4 py-2.5 text-sm font-semibold text-bg">Try it on your own data <ArrowRight size={16} /></Link><Link href="/dashboard?tab=model" className="inline-flex items-center gap-2 text-sm font-semibold text-mint hover:underline">See how the model was built and tested <ArrowRight size={16} /></Link></div>
               </div>
               <div className="relative min-h-[320px]">
                 <Image src="/img/tablet.jpg" alt="Two clinicians reviewing data on a tablet" fill sizes="(min-width: 1024px) 340px, 100vw" className="object-cover object-[35%_center]" />

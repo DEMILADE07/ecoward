@@ -7,6 +7,7 @@ import { Leaf } from "lucide-react";
 const links = [
   { href: "/", label: "Overview", short: "" },
   { href: "/dashboard", label: "Dashboard", short: "Dashboard" },
+  { href: "/forecast", label: "Try the AI", short: "Try AI" },
   { href: "/insights", label: "Board insights", short: "Insights" },
   { href: "/data", label: "Data & sources", short: "Data" },
 ];

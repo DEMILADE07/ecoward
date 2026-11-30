@@ -1,0 +1,59 @@
+{
+ "region": "Brazil Region 03",
+ "rows": [
+  {
+   "year_quarter": "2024 Q1",
+   "icu_occupancy_pct": 83.6,
+   "ed_4hr_pct": 62.3,
+   "elective_wait_weeks": 17.2,
+   "respiratory_illness_pct": 8.7,
+   "avg_length_of_stay_days": 5.2,
+   "readmission_30d_pct": 16.7,
+   "beds_per_1000": 2.18,
+   "excess_mortality_per_100k": 11.7
+  },
+  {
+   "year_quarter": "2024 Q2",
+   "icu_occupancy_pct": 81.8,
+   "ed_4hr_pct": 58.7,
+   "elective_wait_weeks": 15.2,
+   "respiratory_illness_pct": 8.78,
+   "avg_length_of_stay_days": 5.2,
+   "readmission_30d_pct": 13.8,
+   "beds_per_1000": 2.21,
+   "excess_mortality_per_100k": 10.4
+  },
+  {
+   "year_quarter": "2024 Q3",
+   "icu_occupancy_pct": 77.6,
+   "ed_4hr_pct": 65.1,
+   "elective_wait_weeks": 17.3,
+   "respiratory_illness_pct": 8.6,
+   "avg_length_of_stay_days": 5.3,
+   "readmission_30d_pct": 15.7,
+   "beds_per_1000": 2.13,
+   "excess_mortality_per_100k": 7.2
+  },
+  {
+   "year_quarter": "2024 Q4",
+   "icu_occupancy_pct": 82.9,
+   "ed_4hr_pct": 59.3,
+   "elective_wait_weeks": 16.9,
+   "respiratory_illness_pct": 8.54,
+   "avg_length_of_stay_days": 5.6,
+   "readmission_30d_pct": 13.3,
+   "beds_per_1000": 2.12,
+   "excess_mortality_per_100k": 8.0
+  }
+ ],
+ "survey": {
+  "vacancy_rate_pct": 9.2,
+  "burnout_index": 67.8,
+  "doctors_per_1000": 2.31,
+  "nurses_per_1000": 7.54
+ },
+ "expected": {
+  "elective_wait_weeks": 16.46,
+  "icu_occupancy_pct": 81.041
+ }
+}

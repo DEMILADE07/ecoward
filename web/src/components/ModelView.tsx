@@ -45,7 +45,7 @@ export default function ModelView({ r }: { r: Region }) {
         <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight sm:text-3xl">How EcoWard predicts next quarter, in plain words</h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
           For every region, EcoWard forecasts two things one quarter ahead: <b className="text-ink">how long people wait for planned surgery</b> and <b className="text-ink">how full the ICU will be</b>.
-          It learns from six years of history across 212 regions, then shows its working: a forecast, an honest range, and the reasons behind it.
+          It learns from six years of history across 212 regions, then shows its working: a forecast, an honest range, and the reasons behind it. <a href="/forecast" className="font-semibold text-mint hover:underline">Try it on your own data →</a>
         </p>
       </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
